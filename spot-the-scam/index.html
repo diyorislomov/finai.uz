@@ -46,6 +46,8 @@ body {
 .wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand { font-family: var(--font-display); font-weight: 700; letter-spacing: .14em; font-size: 13px; color: var(--brand); }
+.head-actions { display: flex; align-items: center; gap: 8px; }
+.sound-toggle { border: 1px solid var(--line); border-radius: 999px; min-width: 36px; height: 34px; padding: 0 9px; background: var(--surface); color: var(--ink); cursor: pointer; font: 600 13px var(--font-body); }
 .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
 .lang button { background: none; border: 0; color: var(--muted); font: 600 12px var(--font-body); padding: 6px 12px; cursor: pointer; }
 .lang button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
@@ -63,11 +65,15 @@ p { margin: 0; }
 .progress { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bar { flex: 1; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--brand); width: 0; transition: width .25s; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; touch-action: pan-y; user-select: none; transition: transform .2s, opacity .2s; }
+.streak { white-space: nowrap; border-radius: 999px; padding: 4px 9px; background: var(--good-bg); color: var(--good); font-size: 12px; font-weight: 700; }
+.card { position: relative; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--amber); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; touch-action: pan-y; user-select: none; box-shadow: 0 12px 28px rgba(18, 40, 31, .08); transition: transform .2s, opacity .2s; animation: card-in .32s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .from { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
-.bubble { background: var(--bg); border-radius: 14px 14px 14px 4px; padding: 14px; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
+.bubble { background: var(--bg); border-radius: 14px 14px 14px 4px; padding: 14px; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent); }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .choice { font: 700 16px var(--font-display); border-radius: 12px; padding: 16px 8px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.choice:not([disabled]):hover { transform: translateY(-2px); border-color: var(--brand); }
+.choice { transition: transform .16s ease, border-color .16s ease, background .16s ease; }
 .choice small { display: block; font: 500 11px var(--font-body); color: var(--muted); margin-top: 2px; }
 .choice[disabled] { cursor: default; opacity: .55; }
 .choice.picked-good { border-color: var(--good); background: var(--good-bg); opacity: 1; }
@@ -92,6 +98,20 @@ p { margin: 0; }
 .lessons { display: flex; flex-direction: column; gap: 8px; }
 .lessons li { color: var(--muted); }
 .lessons ul { margin: 0; padding-left: 1.1em; }
+.mini-stats, .history-card, .review-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.mini-stats strong { display: block; font: 700 20px var(--font-display); color: var(--brand); }
+.mini-stats span { display: block; color: var(--muted); font-size: 11px; line-height: 1.25; }
+.history-view, .history-list, .review-list { display: flex; flex-direction: column; gap: 10px; }
+.history-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.history-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.history-date { display: block; color: var(--muted); font-size: 12px; }
+.history-score { font: 700 20px var(--font-display); white-space: nowrap; }
+.privacy-note { font-size: 12px; color: var(--muted); }
+.review-list { margin: 10px 0 0; padding-left: 0; list-style: none; }
+.review-card { padding: 12px; }
+.review-card p + p { margin-top: 6px; }
+.review-card strong { font-family: var(--font-display); }
 a { color: var(--brand); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .card, .bar > i { transition: none; } }
 </style>
@@ -99,9 +119,12 @@ a { color: var(--brand); font-weight: 600; }
 <div class="wrap">
   <header>
     <span class="brand">FINAI.UZ</span>
-    <div class="lang" role="group" aria-label="Language">
-      <button id="l-uz" type="button" aria-pressed="true">UZ</button>
-      <button id="l-en" type="button" aria-pressed="false">EN</button>
+    <div class="head-actions">
+      <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Sound off">🔇</button>
+      <div class="lang" role="group" aria-label="Language">
+        <button id="l-uz" type="button" aria-pressed="true">UZ</button>
+        <button id="l-en" type="button" aria-pressed="false">EN</button>
+      </div>
     </div>
   </header>
   <main id="app"></main>
@@ -124,7 +147,12 @@ a { color: var(--brand); font-weight: 600; }
       again: "Qayta o'ynash", copy: "Do'stga yuborish uchun nusxa olish", copied: "Nusxa olindi", copyFail: "Matnni belgilab nusxa oling",
       shareText: function (n, link) { return "Men «Firibgarlikni top» o'yinida " + n + "/10 oldim. Mendan o'tib ketasanmi? " + link; },
       rules2: "Har doim shuni eslab qol", tips: ["Bank SMS-kodni, karta raqamini yoki parolni hech qachon so'ramaydi", "«Kafolatlangan foyda» va «oldindan to'lov» firibgarlik belgisi", "Shoshiltirsa, to'xta. Rasmiy raqamga o'zing qo'ng'iroq qil"],
-      more: "Moliya va AI haqida ko'proq: "
+      more: "Moliya va AI haqida ko'proq: ",
+      history: "Natijalar tarixi", rounds: "O'yinlar", best: "Eng yaxshi", average: "O'rtacha",
+      emptyHistory: "Hali natijalar yo'q. Birinchi raundni o'ynang!", back: "Ortga", clearHistory: "Tarixni tozalash",
+      clearConfirm: "Shu qurilmada saqlangan barcha natijalar o'chirilsinmi?", localOnly: "Natijalar faqat shu qurilma va brauzerda saqlanadi.",
+      streak: "Ketma-ket", bestStreak: "Eng uzun ketma-ketlik", combo: function (n) { return n + " ta to'g'ri javob ketma-ket!"; },
+      review: "Xato javoblarni ko'rib chiqish", noMisses: "Ajoyib! Xato javob yo'q.", soundOn: "Ovoz yoqilgan", soundOff: "Ovoz o'chirilgan"
     },
     en: {
       title: "Spot the Scam",
@@ -140,7 +168,12 @@ a { color: var(--brand); font-weight: 600; }
       again: "Play again", copy: "Copy text to send a friend", copied: "Copied", copyFail: "Select the text and copy it",
       shareText: function (n, link) { return "I scored " + n + "/10 on Spot the Scam. Can you beat me? " + link; },
       rules2: "Always remember", tips: ["A bank never asks for an SMS code, card number or password", "\"Guaranteed profit\" and \"pay first\" are scam signs", "If it rushes you, stop. Call the official number yourself"],
-      more: "More on finance and AI: "
+      more: "More on finance and AI: ",
+      history: "Result history", rounds: "Rounds", best: "Best", average: "Average",
+      emptyHistory: "No results yet. Play your first round!", back: "Back", clearHistory: "Clear history",
+      clearConfirm: "Clear all results saved on this device?", localOnly: "Results stay in this browser on this device.",
+      streak: "Streak", bestStreak: "Best streak", combo: function (n) { return n + " correct in a row!"; },
+      review: "Review missed answers", noMisses: "Great job! No missed answers.", soundOn: "Sound on", soundOff: "Sound off"
     }
   };
 
@@ -323,8 +356,9 @@ a { color: var(--brand); font-weight: 600; }
     R("SMS · Bank", "SMS · Bank", "Kartangiz PIN-kodi muvaffaqiyatli o'zgartirildi. Bu siz bo'lmasangiz, bank ilovasida kartani bloklang.", "Your card PIN was changed successfully. If this was not you, block the card in your bank app.", "Xabar nima bo'lganini aytadi va muammo bo'lsa o'z ilovangga yo'naltiradi. Yangi PIN yoki kod so'ralmayapti.", "It tells you what happened and sends you to your own app if something is wrong. No PIN or code is requested.")
   ]);
 
-  var lang = "uz", state = null, beat = null;
+  var lang = "uz", state = null, beat = null, historyOpen = false, soundEnabled = false, audioContext = null;
   try { var sv = localStorage.getItem("fz-lang"); if (sv === "uz" || sv === "en") lang = sv; } catch (e) {}
+  try { soundEnabled = localStorage.getItem("fz-sound") === "on"; } catch (e) {}
   var m = /^#b(\d{1,2})$/.exec(location.hash || "");
   if (m && +m[1] <= 10) beat = +m[1];
 
@@ -337,6 +371,57 @@ a { color: var(--brand); font-weight: 600; }
   var SEEN_KEY = "fz-seen2", memSeen = [];
   function loadSeen() { try { var v = JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); if (Array.isArray(v)) return v; } catch (e) {} return memSeen; }
   function saveSeen(v) { memSeen = v; try { localStorage.setItem(SEEN_KEY, JSON.stringify(v)); } catch (e) {} }
+  var HISTORY_KEY = "fz-history-v1", memHistory = [];
+  function loadHistory() {
+    try { var v = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); if (Array.isArray(v)) return v; } catch (e) {}
+    return memHistory;
+  }
+  function saveHistory(v) {
+    memHistory = v.slice(0, 20);
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(memHistory)); } catch (e) {}
+  }
+  function historyStats() {
+    var h = loadHistory(), scores = h.map(function (x) { return Number(x.score) || 0; });
+    return { count: h.length, best: scores.length ? Math.max.apply(Math, scores) : 0,
+      average: scores.length ? (scores.reduce(function (a, b) { return a + b; }, 0) / scores.length).toFixed(1) : "0.0" };
+  }
+  function recordRound() {
+    if (!state || state.saved) return;
+    var misses = state.missed.map(function (item) {
+      var q = item.q, l = state.roundLang;
+      return { from: q.from[l], message: q.m[l], reason: q.e[l], answer: q.a ? T[l].scam : T[l].real };
+    });
+    var h = loadHistory();
+    h.unshift({ date: new Date().toISOString(), score: state.score, lang: state.roundLang, bestStreak: state.bestStreak, misses: misses });
+    saveHistory(h);
+    state.saved = true;
+  }
+  function updateSoundButton() {
+    var b = document.getElementById("sound-toggle");
+    if (!b) return;
+    b.textContent = soundEnabled ? "🔊" : "🔇";
+    b.setAttribute("aria-pressed", String(soundEnabled));
+    b.setAttribute("aria-label", soundEnabled ? t().soundOn : t().soundOff);
+    b.title = soundEnabled ? t().soundOn : t().soundOff;
+  }
+  function playTone(kind) {
+    if (!soundEnabled) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioContext) audioContext = new AC();
+      if (audioContext.state === "suspended") audioContext.resume();
+      var notes = kind === "correct" ? [660, 880] : kind === "wrong" ? [240] : [520];
+      var now = audioContext.currentTime;
+      notes.forEach(function (freq, i) {
+        var osc = audioContext.createOscillator(), gain = audioContext.createGain(), start = now + i * .09;
+        osc.type = "sine"; osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(.001, start); gain.gain.linearRampToValueAtTime(.035, start + .02);
+        gain.gain.exponentialRampToValueAtTime(.001, start + .18);
+        osc.connect(gain); gain.connect(audioContext.destination); osc.start(start); osc.stop(start + .19);
+      });
+    } catch (e) {}
+  }
   function makeDeck() {
     var seen = loadSeen();
     function pool(isScam) { return Q.map(function (q, i) { return i; }).filter(function (i) { return Q[i].a === isScam && seen.indexOf(i) < 0; }); }
@@ -354,26 +439,52 @@ a { color: var(--brand); font-weight: 600; }
     document.getElementById("l-en").setAttribute("aria-pressed", l === "en");
     document.documentElement.lang = l;
     document.title = t().title;
+    updateSoundButton();
     render();
   }
 
   function render() {
+    if (historyOpen) return renderHistory();
     if (!state) return renderIntro();
-    if (state.i >= state.deck.length) return renderResult();
+    if (state.i >= state.deck.length) { recordRound(); return renderResult(); }
     renderCard();
   }
 
   function renderIntro() {
-    var c = t();
+    var c = t(), stats = historyStats();
     var b = beat !== null ? '<div class="banner">' + esc(c.beat(beat)) + "</div>" : "";
     app.innerHTML = '<div class="intro">' + b + "<h1>" + esc(c.title) + "</h1><p class=\"muted\">" + esc(c.lead) + "</p><ul>" +
-      c.rules.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + '</ul><button class="btn" id="go" type="button">' + esc(c.start) + "</button></div>";
-    document.getElementById("go").onclick = function () { state = { deck: makeDeck(), i: 0, score: 0, answered: false }; render(); };
+      c.rules.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + '</ul><div class="mini-stats"><div><strong>' + stats.count + '</strong><span>' + esc(c.rounds) + '</span></div><div><strong>' + stats.best + '/10</strong><span>' + esc(c.best) + '</span></div><div><strong>' + stats.average + '</strong><span>' + esc(c.average) + '</span></div></div>' +
+      '<button class="btn" id="go" type="button">' + esc(c.start) + '</button><button class="btn ghost" id="history-open" type="button">' + esc(c.history) + '</button><p class="privacy-note">' + esc(c.localOnly) + '</p></div>';
+    document.getElementById("go").onclick = function () {
+      historyOpen = false; playTone("start");
+      state = { deck: makeDeck(), i: 0, score: 0, answered: false, streak: 0, bestStreak: 0, missed: [], roundLang: lang, saved: false };
+      render();
+    };
+    document.getElementById("history-open").onclick = function () { historyOpen = true; render(); };
+  }
+
+  function renderHistory() {
+    var c = t(), h = loadHistory(), stats = historyStats();
+    var rows = h.map(function (item) {
+      var locale = item.lang === "uz" ? "uz-UZ" : "en-US", dt = new Date(item.date);
+      var date = isNaN(dt.getTime()) ? "" : dt.toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" });
+      var score = Math.max(0, Math.min(10, Number(item.score) || 0));
+      var details = Array.isArray(item.misses) && item.misses.length ? '<details class="review-card"><summary>' + esc(c.review) + " · " + item.misses.length + '</summary><ul class="review-list">' +
+        item.misses.map(function (miss) { return '<li class="review-card"><strong>' + esc(miss.from || "") + " · " + esc(miss.answer || "") + "</strong><p>" + esc(miss.message || "") + "</p><p class=\"muted\">" + esc(miss.reason || "") + "</p></li>"; }).join("") + "</ul></details>" : "";
+      return '<div class="history-card"><div class="history-row"><div><strong>' + esc(item.lang === "uz" ? "UZ" : "EN") + '</strong><span class="history-date">' + esc(date) + "</span></div><strong class=\"history-score\">" + score + "/10</strong></div><p class=\"privacy-note\">" + esc(c.bestStreak) + ": " + (Number(item.bestStreak) || 0) + "</p>" + details + "</div>";
+    }).join("");
+    app.innerHTML = '<div class="history-view"><div class="view-title"><h1>' + esc(c.history) + '</h1><span class="streak">' + stats.count + "</span></div><div class=\"mini-stats\"><div><strong>" + stats.count + '</strong><span>' + esc(c.rounds) + '</span></div><div><strong>' + stats.best + '/10</strong><span>' + esc(c.best) + '</span></div><div><strong>' + stats.average + '</strong><span>' + esc(c.average) + '</span></div></div>' +
+      (rows || '<div class="history-card muted">' + esc(c.emptyHistory) + '</div>') + '<p class="privacy-note">' + esc(c.localOnly) + '</p><button class="btn ghost" id="history-back" type="button">' + esc(c.back) + '</button>' +
+      (h.length ? '<button class="btn ghost" id="history-clear" type="button">' + esc(c.clearHistory) + '</button>' : '') + '</div>';
+    document.getElementById("history-back").onclick = function () { historyOpen = false; render(); window.scrollTo(0, 0); };
+    var clear = document.getElementById("history-clear");
+    if (clear) clear.onclick = function () { if (window.confirm(c.clearConfirm)) { saveHistory([]); renderHistory(); } };
   }
 
   function renderCard() {
     var c = t(), q = state.deck[state.i], n = state.deck.length;
-    app.innerHTML = '<div class="progress"><span>' + (state.i + 1) + "/" + n + '</span><div class="bar"><i style="width:' + (state.i / n * 100) + '%"></i></div></div>' +
+    app.innerHTML = '<div class="progress"><span>' + (state.i + 1) + "/" + n + '</span><div class="bar"><i style="width:' + (state.i / n * 100) + '%"></i></div><span class="streak">🔥 ' + esc(c.streak) + ' <span id="streak-count">' + state.streak + '</span></span></div>' +
       '<div class="card" id="card"><div class="from"><span>' + esc(q.from[lang]) + '</span></div><div class="bubble">' + esc(q.m[lang]) + "</div>" +
       '<div class="choices"><button class="choice" id="c-scam" type="button">' + esc(c.scam) + '</button><button class="choice" id="c-real" type="button">' + esc(c.real) + "</button></div>" +
       '<div id="fb"></div></div><p class="hint">' + esc(c.swipe) + "</p>";
@@ -388,17 +499,22 @@ a { color: var(--brand); font-weight: 600; }
     if (state.answered) return;
     state.answered = true;
     var c = t(), q = state.deck[state.i], ok = saidScam === q.a;
-    if (ok) state.score++;
+    if (ok) { state.score++; state.streak++; state.bestStreak = Math.max(state.bestStreak, state.streak); }
+    else { state.streak = 0; state.missed.push({ q: q, saidScam: saidScam }); }
+    var streakCount = document.getElementById("streak-count");
+    if (streakCount) streakCount.textContent = state.streak;
+    playTone(ok ? "correct" : "wrong");
     var bs = document.getElementById("c-scam"), br = document.getElementById("c-real");
     bs.disabled = br.disabled = true;
     var pick = saidScam ? bs : br;
     pick.classList.add(ok ? "picked-good" : "picked-bad");
     var last = state.i === state.deck.length - 1;
-    var fb = el('<div class="feedback ' + (ok ? "good" : "bad") + '"><strong>' + esc(ok ? c.right : c.wrong) + " · " + esc(q.a ? c.scam : c.real) + "</strong><p>" + esc(q.e[lang]) +
-      '</p><button class="btn" id="nx" type="button">' + esc(last ? c.finish : c.next) + "</button></div>");
+    var combo = ok && state.streak >= 3 ? '<div class="streak">✨ ' + esc(c.combo(state.streak)) + "</div>" : "";
+    var fb = el('<div class="feedback ' + (ok ? "good" : "bad") + '"><strong>' + esc(ok ? c.right : c.wrong) + " · " + esc(q.a ? c.scam : c.real) + "</strong><p>" + esc(q.e[lang]) + "</p>" + combo +
+      '<button class="btn" id="nx" type="button">' + esc(last ? c.finish : c.next) + "</button></div>");
     document.getElementById("fb").appendChild(fb);
     var nx = document.getElementById("nx");
-    nx.onclick = function () { state.i++; render(); window.scrollTo(0, 0); };
+    nx.onclick = function () { state.i++; if (state.i < state.deck.length) playTone("next"); render(); window.scrollTo(0, 0); };
     nx.focus({ preventScroll: true });
   }
 
@@ -421,18 +537,28 @@ a { color: var(--brand); font-weight: 600; }
 
   function renderResult() {
     var c = t(), n = state.score;
+    var stats = historyStats();
     var link = location.href.split("#")[0] + "#b" + n;
     var text = c.shareText(n, link);
     var cmp = "";
     if (beat !== null) cmp = '<div class="banner">' + esc(n > beat ? c.beatWin(beat) : n === beat ? c.beatTie(beat) : c.beatLose(beat)) + "</div>";
+    var review = state.missed.length ? '<details class="history-card"><summary>' + esc(c.review) + " · " + state.missed.length + '</summary><ul class="review-list">' +
+      state.missed.map(function (item) { var q = item.q; return '<li class="review-card"><strong>' + esc(q.from[state.roundLang]) + " · " + esc(q.a ? T[state.roundLang].scam : T[state.roundLang].real) + "</strong><p>" + esc(q.m[state.roundLang]) + "</p><p class=\"muted\">" + esc(q.e[state.roundLang]) + "</p></li>"; }).join("") + "</ul></details>" : '<div class="history-card">' + esc(c.noMisses) + "</div>";
     app.innerHTML = '<div class="result">' + cmp +
       '<div class="score"><div class="num">' + n + "<span>/10</span></div><div class=\"title\">" + esc(titleFor(n)) + '</div><div class="by">FINAI.UZ</div></div>' +
+      '<div class="mini-stats"><div><strong>' + state.bestStreak + '</strong><span>' + esc(c.bestStreak) + '</span></div><div><strong>' + stats.count + '</strong><span>' + esc(c.rounds) + '</span></div><div><strong>' + stats.best + '/10</strong><span>' + esc(c.best) + '</span></div></div>' + review +
       '<div class="row"><textarea class="sharebox" id="sh" rows="3" readonly aria-label="' + esc(c.copy) + '">' + esc(text) + "</textarea>" +
       '<button class="btn" id="cp" type="button">' + esc(c.copy) + '</button><div class="copied" id="cd" aria-live="polite"></div>' +
-      '<button class="btn ghost" id="ag" type="button">' + esc(c.again) + "</button></div>" +
+      '<button class="btn ghost" id="history-from-result" type="button">' + esc(c.history) + '</button><button class="btn ghost" id="ag" type="button">' + esc(c.again) + "</button></div>" +
+      '<p class="privacy-note">' + esc(c.localOnly) + '</p>' +
       '<div class="lessons"><h2>' + esc(c.rules2) + "</h2><ul>" + c.tips.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" +
       '<p class="muted">' + esc(c.more) + '<a href="https://www.instagram.com/finai.uz" target="_blank" rel="noopener">@finai.uz</a></p></div>';
-    document.getElementById("ag").onclick = function () { state = { deck: makeDeck(), i: 0, score: 0, answered: false }; render(); window.scrollTo(0, 0); };
+    document.getElementById("history-from-result").onclick = function () { historyOpen = true; render(); window.scrollTo(0, 0); };
+    document.getElementById("ag").onclick = function () {
+      historyOpen = false; playTone("start");
+      state = { deck: makeDeck(), i: 0, score: 0, answered: false, streak: 0, bestStreak: 0, missed: [], roundLang: lang, saved: false };
+      render(); window.scrollTo(0, 0);
+    };
     document.getElementById("cp").onclick = function () {
       var ta = document.getElementById("sh"), cd = document.getElementById("cd");
       function fallback() { ta.focus(); ta.select(); cd.textContent = c.copyFail; }
@@ -444,6 +570,12 @@ a { color: var(--brand); font-weight: 600; }
 
   document.getElementById("l-uz").onclick = function () { setLang("uz"); };
   document.getElementById("l-en").onclick = function () { setLang("en"); };
+  document.getElementById("sound-toggle").onclick = function () {
+    soundEnabled = !soundEnabled;
+    try { localStorage.setItem("fz-sound", soundEnabled ? "on" : "off"); } catch (e) {}
+    updateSoundButton();
+    if (soundEnabled) playTone("next");
+  };
   setLang(lang);
 })();
 </script>
