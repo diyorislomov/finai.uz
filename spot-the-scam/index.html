@@ -11,23 +11,23 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="A short quiz game in Uzbek and English. Ten messages (bank SMS, Telegram offers, fake prizes, voice requests) appear one at a time and the player decides whether each is a scam or real, then gets a score, a title and a shareable challenge. Similar to a scam awareness quiz or swipe game.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,700;1,700&display=swap">
 <style>
 /* Layout: one centered phone-width column. Header strip, one card at a time, result screen with share. Palette taken from the finai.uz brand: sage, deep green, amber. */
 :root {
-  --bg: #e6eee8;
-  --surface: #f7faf7;
-  --ink: #12281f;
+  --bg: #F4EFE3;
+  --surface: #ffffff;
+  --ink: #1E3324;
   --muted: #55695f;
-  --line: #c4d3c9;
-  --brand: #1f4a3a;
-  --on-brand: #f1f7f2;
-  --amber: #c68a17;
+  --line: #dcd6c6;
+  --brand: #1E3324;
+  --on-brand: #F4EFE3;
+  --amber: #C9A24A;
   --good: #1f7a4d;
   --good-bg: #d6efe0;
   --bad: #b3372f;
   --bad-bg: #f6dcd8;
-  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-display: "Lora", Georgia, serif;
   --font-body: "Inter", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -123,10 +123,11 @@ p { margin: 0; }
 a { color: var(--brand); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .card, .bar > i { transition: none; } }
 </style>
+<style>.back-hub{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:Inter,system-ui,sans-serif!important;font-size:12px!important;font-weight:800}.back-hub img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #dcd6c6}.back-hub .arr{font-size:16px}</style>
 
 <div class="wrap">
   <header>
-    <span class="brand">FINAI.UZ</span>
+    <a class="brand back-hub" href="../games/" aria-label="FINAI Games"><span class="arr">←</span><img src="../games/finai-logo.jpg" alt=""><span>FINAI GAMES</span></a>
     <div class="head-actions">
       <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Sound off">🔇</button>
       <div class="lang" role="group" aria-label="Language">
