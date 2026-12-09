@@ -1,0 +1,1 @@
+Firibgarlikni top (Spot the Scam) is a short scam-or-real quiz in Uzbek and English about common fraud messages from Uzbekistan and around the world. Play it at https://diyorislomov.github.io/finai.uz/spot-the-scam/.
