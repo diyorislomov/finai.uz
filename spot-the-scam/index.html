@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>:root{color-scheme:light}html,body{margin:0}</style></head><body>
+<title>Firibgarlikni top</title>
+<meta name="claude:search" content="A short quiz game in Uzbek and English. Ten messages (bank SMS, Telegram offers, fake prizes, voice requests) appear one at a time and the player decides whether each is a scam or real, then gets a score, a title and a shareable challenge. Similar to a scam awareness quiz or swipe game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one centered phone-width column. Header strip, one card at a time, result screen with share. Palette taken from the finai.uz brand: sage, deep green, amber. */
+:root {
+  --bg: #e6eee8;
+  --surface: #f7faf7;
+  --ink: #12281f;
+  --muted: #55695f;
+  --line: #c4d3c9;
+  --brand: #1f4a3a;
+  --on-brand: #f1f7f2;
+  --amber: #c68a17;
+  --good: #1f7a4d;
+  --good-bg: #d6efe0;
+  --bad: #b3372f;
+  --bad-bg: #f6dcd8;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1c16; --surface: #17291f; --ink: #e8f1ea; --muted: #94aa9d; --line: #2a4235;
+    --brand: #8fc9ae; --on-brand: #0f1c16; --amber: #e3a736;
+    --good: #6fd09b; --good-bg: #1c3b2b; --bad: #f08a80; --bad-bg: #3d1f1c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1c16; --surface: #17291f; --ink: #e8f1ea; --muted: #94aa9d; --line: #2a4235;
+  --brand: #8fc9ae; --on-brand: #0f1c16; --amber: #e3a736;
+  --good: #6fd09b; --good-bg: #1c3b2b; --bad: #f08a80; --bad-bg: #3d1f1c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-block: 16px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { font-family: var(--font-display); font-weight: 700; letter-spacing: .14em; font-size: 13px; color: var(--brand); }
+.lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang button { background: none; border: 0; color: var(--muted); font: 600 12px var(--font-body); padding: 6px 12px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
+h1 { font-family: var(--font-display); font-size: clamp(30px, 8vw, 40px); line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font-family: var(--font-display); font-size: 26px; line-height: 1.15; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.btn { font: 600 16px var(--font-body); border: 0; border-radius: 12px; padding: 14px 18px; cursor: pointer; background: var(--brand); color: var(--on-brand); width: 100%; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn:focus-visible, .lang button:focus-visible, .choice:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.intro { display: flex; flex-direction: column; gap: 16px; padding-top: 12px; }
+.intro ul { margin: 0; padding-left: 1.1em; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.banner { background: var(--surface); border: 1px solid var(--amber); border-radius: 12px; padding: 12px 14px; font-weight: 500; }
+
+.progress { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { flex: 1; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--brand); width: 0; transition: width .25s; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; touch-action: pan-y; user-select: none; transition: transform .2s, opacity .2s; }
+.from { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.bubble { background: var(--bg); border-radius: 14px 14px 14px 4px; padding: 14px; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.choice { font: 700 16px var(--font-display); border-radius: 12px; padding: 16px 8px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.choice small { display: block; font: 500 11px var(--font-body); color: var(--muted); margin-top: 2px; }
+.choice[disabled] { cursor: default; opacity: .55; }
+.choice.picked-good { border-color: var(--good); background: var(--good-bg); opacity: 1; }
+.choice.picked-bad { border-color: var(--bad); background: var(--bad-bg); opacity: 1; }
+.feedback { border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.feedback.good { background: var(--good-bg); }
+.feedback.bad { background: var(--bad-bg); }
+.feedback strong { font-family: var(--font-display); font-size: 18px; }
+.feedback.good strong { color: var(--good); }
+.feedback.bad strong { color: var(--bad); }
+.hint { text-align: center; font-size: 12px; color: var(--muted); }
+
+.result { display: flex; flex-direction: column; gap: 16px; }
+.score { background: var(--brand); color: var(--on-brand); border-radius: 16px; padding: 24px 20px; display: flex; flex-direction: column; gap: 6px; }
+.score .num { font-family: var(--font-display); font-weight: 700; font-size: 72px; line-height: 1; font-variant-numeric: tabular-nums; }
+.score .num span { font-size: 28px; opacity: .7; }
+.score .title { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+.score .by { font-size: 12px; letter-spacing: .12em; opacity: .75; margin-top: 8px; }
+.row { display: flex; flex-direction: column; gap: 10px; }
+.copied { text-align: center; font-size: 13px; color: var(--good); min-height: 1.2em; }
+.sharebox { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: 14px var(--font-body); padding: 10px 12px; resize: none; }
+.lessons { display: flex; flex-direction: column; gap: 8px; }
+.lessons li { color: var(--muted); }
+.lessons ul { margin: 0; padding-left: 1.1em; }
+a { color: var(--brand); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .card, .bar > i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="brand">FINAI.UZ</span>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="l-uz" type="button" aria-pressed="true">UZ</button>
+      <button id="l-en" type="button" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+(function () {
+  var T = {
+    uz: {
+      title: "Firibgarlikni top",
+      lead: "10 ta xabar. Har biri firibgarlikmi yoki haqiqiymi? Do'stlaringdan yaxshiroq natija ol.",
+      rules: ["Har safar yangi xabarlar, hammasini ko'rib chiqmaguningcha takrorlanmaydi", "Javobdan keyin sababi tushuntiriladi", "Natijani do'stlarga yuborib, ulardan o'tib keta olasanmi, tekshir"],
+      start: "Boshlash", scam: "Firibgarlik", real: "Haqiqiy", next: "Keyingisi", finish: "Natijani ko'rish",
+      right: "To'g'ri", wrong: "Xato", swipe: "Chapga surish: firibgarlik · O'ngga: haqiqiy",
+      beat: function (n) { return "Do'sting bu o'yinda " + n + "/10 oldi. Undan o'tib keta olasanmi?"; },
+      beatWin: function (n) { return "Do'stingdan (" + n + "/10) o'tib ketding!"; },
+      beatTie: function (n) { return "Do'sting bilan teng: " + n + "/10."; },
+      beatLose: function (n) { return "Do'sting " + n + "/10 olgan edi. Yana urinib ko'r."; },
+      titles: [[10, "Firibgarlar sendan qo'rqadi"], [8, "Ehtiyotkor"], [5, "Deyarli xavfsiz"], [0, "Oson nishon"]],
+      again: "Qayta o'ynash", copy: "Do'stga yuborish uchun nusxa olish", copied: "Nusxa olindi", copyFail: "Matnni belgilab nusxa oling",
+      shareText: function (n, link) { return "Men «Firibgarlikni top» o'yinida " + n + "/10 oldim. Mendan o'tib ketasanmi? " + link; },
+      rules2: "Har doim shuni eslab qol", tips: ["Bank SMS-kodni, karta raqamini yoki parolni hech qachon so'ramaydi", "«Kafolatlangan foyda» va «oldindan to'lov» firibgarlik belgisi", "Shoshiltirsa, to'xta. Rasmiy raqamga o'zing qo'ng'iroq qil"],
+      more: "Moliya va AI haqida ko'proq: "
+    },
+    en: {
+      title: "Spot the Scam",
+      lead: "10 messages. Is each one a scam or real? Try to beat your friends.",
+      rules: ["New messages every round, no repeats until you have seen them all", "After each answer you see why", "Send your score to friends and see if they can beat it"],
+      start: "Start", scam: "Scam", real: "Real", next: "Next", finish: "See result",
+      right: "Correct", wrong: "Wrong", swipe: "Swipe left: scam · Swipe right: real",
+      beat: function (n) { return "Your friend scored " + n + "/10. Can you beat it?"; },
+      beatWin: function (n) { return "You beat your friend's " + n + "/10!"; },
+      beatTie: function (n) { return "You tied your friend at " + n + "/10."; },
+      beatLose: function (n) { return "Your friend got " + n + "/10. Try again."; },
+      titles: [[10, "Scammers fear you"], [8, "Sharp-eyed"], [5, "Almost safe"], [0, "Easy target"]],
+      again: "Play again", copy: "Copy text to send a friend", copied: "Copied", copyFail: "Select the text and copy it",
+      shareText: function (n, link) { return "I scored " + n + "/10 on Spot the Scam. Can you beat me? " + link; },
+      rules2: "Always remember", tips: ["A bank never asks for an SMS code, card number or password", "\"Guaranteed profit\" and \"pay first\" are scam signs", "If it rushes you, stop. Call the official number yourself"],
+      more: "More on finance and AI: "
+    }
+  };
+
+  // from: label shown above the message. a: true means scam.
+  var Q = [
+    { a: true, from: { uz: "SMS · Noma'lum raqam", en: "SMS · Unknown number" },
+      m: { uz: "Hurmatli mijoz, kartangiz bloklandi. Qayta tiklash uchun 24 soat ichida havolaga kiring: bit-ly.example/kart", en: "Dear customer, your card has been blocked. Restore it within 24 hours using this link: bit-ly.example/card" },
+      e: { uz: "Bank bloklash haqida havola yubormaydi. Havola karta ma'lumotlarini o'g'irlaydigan soxta sahifaga olib boradi. Bankning rasmiy raqamiga o'zing qo'ng'iroq qil.", en: "A bank does not send a link to unblock a card. The link leads to a fake page that steals card details. Call the bank's official number yourself." } },
+    { a: false, from: { uz: "SMS · Bank", en: "SMS · Bank" },
+      m: { uz: "Kartangizdan 45 000 so'm yechildi. Qoldiq: 312 000 so'm.", en: "$45.20 was charged to your card. Balance: $312.40." },
+      e: { uz: "Bu oddiy tranzaksiya xabari. Havola yo'q, hech narsa so'ralmayapti. Faqat nima bo'lganini aytadi.", en: "This is an ordinary transaction notice. No link, and it asks for nothing. It only reports what happened." } },
+    { a: true, from: { uz: "Telegram · Noma'lum", en: "Telegram · Unknown" },
+      m: { uz: "Salom! Kuniga 2 soat ishlab $500 topishni xohlaysizmi? Boshlash uchun faqat $100 kirish to'lovi.", en: "Hi! Want to earn $500 working 2 hours a day? To start, just a $100 entry fee." },
+      e: { uz: "Haqiqiy ish beruvchi ishga olish uchun pul so'ramaydi. Oldindan to'lov va katta va'da firibgarlikning eng keng tarqalgan belgisi.", en: "A real employer does not charge you to hire you. An upfront fee plus a big promise is the most common scam sign." } },
+    { a: true, from: { uz: "SMS · Aksiya", en: "SMS · Promotion" },
+      m: { uz: "Tabriklaymiz! Siz 10 000 000 so'm yutib oldingiz. Olish uchun karta raqamingiz va SMS-kodni shu raqamga yuboring.", en: "Congratulations! You won $10,000. To claim it, send your card number and the SMS code to this number." },
+      e: { uz: "Qatnashmagan tanlovda yutib bo'lmaydi. Karta raqami va SMS-kod so'ralsa, bu pulingni yechib olish uchun.", en: "You cannot win a contest you never entered. Asking for a card number and SMS code is a way to drain your account." } },
+    { a: false, from: { uz: "SMS · Ilova", en: "SMS · App" },
+      m: { uz: "Tasdiqlash kodi: 482915. (Siz hozirgina ilovaga kirishga urindingiz.) Kodni hech kimga bermang.", en: "Verification code: 482915. (You just tried to log in to the app.) Do not share this code." },
+      e: { uz: "Kodni o'zing so'ragan bo'lsang, xabar haqiqiy. Lekin bu kodni hech kimga, hatto «bank xodimiga» ham aytma.", en: "If you just requested the code, the message is real. But never read it out to anyone, even someone claiming to be bank staff." } },
+    { a: true, from: { uz: "Telegram · Do'st (Aziz)", en: "Telegram · Friend (Aziz)" },
+      m: { uz: "Salom, shoshilinch 300 000 so'm qarz bera olasanmi? Ertaga qaytaraman. Kartaga tashla: 8600 •••• •••• 1234", en: "Hi, can you lend me $300 urgently? I'll pay back tomorrow. Send to card: 5412 •••• •••• 1234" },
+      e: { uz: "Do'stingning akkaunti buzilgan bo'lishi mumkin. Matn bilan pul so'ragan bo'lsa, avval uning o'ziga ovoz yoki video orqali qo'ng'iroq qil.", en: "Your friend's account may be hacked. If someone asks for money by text, first call them by voice or video." } },
+    { a: true, from: { uz: "Ovozli xabar · «Boshliq»", en: "Voice message · \"Your manager\"" },
+      m: { uz: "Men bo'lim boshlig'iman. Hozir 2 million o'tkazib yubor, keyin tushuntiraman. Hech kimga aytma.", en: "It's your department head. Transfer $2,000 right now, I'll explain later. Don't tell anyone." },
+      e: { uz: "AI bilan ovozni nusxalash mumkin. Shoshiltirish va sir saqlash so'rovi xavf belgisi. Boshliqqa boshqa kanal orqali qo'ng'iroq qilib tasdiqla.", en: "AI can clone a voice. Urgency and secrecy are red flags. Confirm with your manager through a different channel." } },
+    { a: true, from: { uz: "Telegram · Maxsus guruh", en: "Telegram · Private group" },
+      m: { uz: "Signal guruhimizga qo'shiling. Kafolatlangan kunlik 30% foyda. Faqat bugun 20 o'rin qoldi!", en: "Join our signals group. Guaranteed 30% daily profit. Only 20 spots left today!" },
+      e: { uz: "Hech kim bozorda foydani kafolatlay olmaydi, 30% kunlik daromad esa mumkin emas. «Faqat bugun» bosimi ham firibgarlik usuli.", en: "No one can guarantee market profit, and 30% a day is impossible. \"Only today\" pressure is also a scam tactic." } },
+    { a: false, from: { uz: "SMS · Ish haqi", en: "SMS · Payroll" },
+      m: { uz: "Maosh kartangizga 4 500 000 so'm tushdi.", en: "$3,200.00 was credited to your salary account." },
+      e: { uz: "Faqat ma'lumot beradi, hech narsa so'ramaydi va havola yo'q. Shubhali bo'lsa, ilovani o'zing ochib tekshir.", en: "It only informs you, asks for nothing and has no link. If in doubt, open your own app and check." } },
+    { a: true, from: { uz: "Telegram · Xaridor", en: "Telegram · Buyer" },
+      m: { uz: "Mahsulotingizni sotib olaman! To'lovni o'tkazish uchun karta raqamingiz, muddati va SMS-kodni yuboring.", en: "I'll buy your item! To send payment, send me your card number, expiry date and SMS code." },
+      e: { uz: "Pul qabul qilish uchun faqat karta raqami kerak. Muddat va SMS-kod so'ralsa, sening pulingni yechib olishmoqchi.", en: "To receive money you only need a card number. If they ask for the expiry and SMS code, they want to take your money." } },
+    { a: false, from: { uz: "SMS · Kredit", en: "SMS · Loan" },
+      m: { uz: "Kredit bo'yicha keyingi to'lov 3 kundan keyin: 1 250 000 so'm. Tafsilotlarni ilovangizda ko'ring.", en: "Your next loan payment is due in 3 days: $250. See details in your app." },
+      e: { uz: "Eslatma xabari. Havola yoki shaxsiy ma'lumot so'ralmayapti, o'zingning ilovangga yo'naltiryapti.", en: "A reminder. It does not ask for a link or personal data, and points you to your own app." } },
+    { a: true, from: { uz: "Telegram · «HR»", en: "Telegram · \"HR\"" },
+      m: { uz: "Ish topildi! Oyiga 8 mln, ofissiz. Avval «ro'yxatdan o'tish» uchun 150 000 so'm to'lang.", en: "Job found! $2,000 a month, no office. First pay a $15 \"registration\" fee." },
+      e: { uz: "Ishga kirish uchun to'lov talab qilinsa, bu firibgarlik. Real kompaniyalar rasmiy sayt va aniq shartnoma bilan ishlaydi.", en: "If a job asks you to pay to be hired, it is a scam. Real companies have an official website and a clear contract." } },
+    { a: true, from: { uz: "SMS · Pochta", en: "SMS · Post" },
+      m: { uz: "Posilkangiz yetkazilmadi. Manzilni yangilash va 12 000 so'm to'lash uchun: pochta-yetkazish.example/pay", en: "Your parcel could not be delivered. To update the address and pay $1.99: parcel-delivery.example/pay" },
+      e: { uz: "Kutmagan posilka haqidagi xabar va kichik to'lov so'rovi klassik usul. To'lov sahifasi karta ma'lumotingni o'g'irlaydi.", en: "A message about a parcel you did not expect, plus a small payment request, is a classic trick. The payment page steals your card details." } },
+    { a: true, from: { uz: "Qo'ng'iroq · «Bank xavfsizligi»", en: "Call · \"Bank security\"" },
+      m: { uz: "Hisobingizga firibgarlik urinishi bo'ldi. Pulingizni xavfsiz hisobga o'tkazing, men yo'l-yo'riq beraman.", en: "There was a fraud attempt on your account. Move your money to a safe account, I will guide you." },
+      e: { uz: "Bank sizdan pulni «xavfsiz hisobga» o'tkazishni hech qachon so'ramaydi. Qo'ng'iroqni to'xtat va karta orqasidagi rasmiy raqamga o'zing qo'ng'iroq qil.", en: "A bank never asks you to move money to a \"safe account\". Hang up and call the official number on the back of your card yourself." } },
+    { a: false, from: { uz: "SMS · Kommunal", en: "SMS · Utility" },
+      m: { uz: "Elektr uchun to'lov muddati 25-dekabr. Qarz: 87 000 so'm. To'lovni o'zingiz ishlatadigan ilova orqali amalga oshiring.", en: "Electricity payment due 25 December. Balance: $38. Pay through the app you normally use." },
+      e: { uz: "Xabar sizni o'zingiz ishlatadigan ilovaga yo'naltiryapti va hech qanday havola yoki kod so'ramayapti.", en: "It points you to the app you already use and asks for no link or code." } },
+
+    { a: true, from: { uz: "SMS · «Bank ilovasi»", en: "SMS · \"Bank app\"" },
+      m: { uz: "Ilovangiz eskirdi. Yangi versiyani APK fayl sifatida shu yerdan yuklab oling: ilova-yangilash.example/app.apk", en: "Your app is out of date. Download the new version as an APK file here: app-update.example/app.apk" },
+      e: { uz: "Banklar ilovani faqat rasmiy do'kon (App Store, Google Play) orqali yangilaydi. Noma'lum APK telefoningizga zararli dastur o'rnatadi.", en: "Banks update apps only through the official stores (App Store, Google Play). An unknown APK installs malware on your phone." } },
+    { a: true, from: { uz: "Ko'chadagi stiker", en: "Sticker on a parking meter" },
+      m: { uz: "To'xtash joyi uchun to'lov: QR kodni skanerlang va summani kiriting.", en: "Parking payment: scan this QR code and enter the amount." },
+      e: { uz: "Firibgarlar haqiqiy QR kod ustiga o'z stikerini yopishtiradi. Faqat rasmiy ilova yoki to'lov apparati orqali to'la.", en: "Scammers stick their own QR code over the real one. Pay only through the official app or the payment machine." } },
+    { a: true, from: { uz: "Telegram · Notanish qiz", en: "Telegram · Stranger" },
+      m: { uz: "Salom, raqamingizni tasodifan topdim. Men chet elda ishlayman, birga kripto investitsiya qilsak, ikkalamiz ham boyib ketamiz.", en: "Hi, I found your number by accident. I work abroad, if we invest in crypto together we'll both get rich." },
+      e: { uz: "Notanish odamning do'stlik va investitsiya taklifi birga kelsa, bu ko'pincha uzoq davom etadigan firibgarlik. Ishonch qozonib, keyin pul so'rashadi.", en: "A stranger mixing friendship with an investment offer is often a long-game scam. They build trust first, then ask for money." } },
+    { a: true, from: { uz: "Telegram · «Yordam xizmati»", en: "Telegram · \"Support team\"" },
+      m: { uz: "To'lov ilovasi yordam xizmati. Akkauntingiz bloklanadi. Saqlab qolish uchun SMS-kodni shu yerga yozing.", en: "Payment app support team. Your account will be locked. To keep it, reply here with the SMS code." },
+      e: { uz: "Haqiqiy yordam xizmati kod so'ramaydi va sizga birinchi bo'lib yozmaydi. Kodni bersang, akkaunting ularning qo'liga o'tadi.", en: "Real support never asks for a code and does not message you first. Give the code and the account is theirs." } },
+    { a: true, from: { uz: "Email · «Soliq xizmati»", en: "Email · \"Tax office\"" },
+      m: { uz: "Sizda soliq qarzi mavjud. 3 kun ichida to'lamasangiz jarima qo'llaniladi. To'lash uchun havolani bosing.", en: "You have an unpaid tax balance. If not paid within 3 days a fine will apply. Click the link to pay." },
+      e: { uz: "Davlat organlari bunday shoshiltiruvchi havolali xabar yubormaydi. Qarzni faqat rasmiy sayt yoki o'z hisobingiz orqali tekshir.", en: "Government bodies do not send rushed messages with payment links. Check any debt only on the official site or in your own account." } },
+    { a: true, from: { uz: "SMS · Noma'lum raqam", en: "SMS · Unknown number" },
+      m: { uz: "Kechirasiz, xato bilan kartangizga 500 000 so'm o'tkazib yuborgan ekanman. Iltimos, qaytarib yuboring.", en: "Sorry, I accidentally sent $500 to your card. Please send it back." },
+      e: { uz: "Pul chindan tushmagan bo'lishi yoki o'g'irlangan kartadan kelgan bo'lishi mumkin. Avval o'z bankingga murojaat qil, shaxsan qaytarma.", en: "The money may not have arrived at all, or may come from a stolen card. Contact your own bank first and do not send it back yourself." } },
+    { a: true, from: { uz: "SMS · «Obuna»", en: "SMS · \"Subscription\"" },
+      m: { uz: "Obunangiz 99 $ ga yangilandi. Bekor qilish uchun +1 555 010 0199 raqamiga qo'ng'iroq qiling.", en: "Your subscription renewed for $99. To cancel, call +1 555 010 0199." },
+      e: { uz: "Qo'ng'iroq qilsang, «operator» kartangiz ma'lumotini so'raydi. Obunani faqat o'zingning ilova sozlamalarida bekor qil.", en: "If you call, the \"agent\" asks for your card details. Cancel subscriptions only in your own app settings." } },
+    { a: true, from: { uz: "Instagram · DM", en: "Instagram · DM" },
+      m: { uz: "Mening hisobim $1 000 dan $10 000 ga o'sdi. Sizga ham o'rgataman, faqat savdo boti uchun $50 to'lang.", en: "My account grew from $1,000 to $10,000. I'll teach you too, just pay $50 for the trading bot." },
+      e: { uz: "Skrinshotlarni soxtalashtirish oson. «O'rgataman, avval to'la» sxemasi firibgarlik: bot yo'q, faqat sizning $50.", en: "Screenshots are easy to fake. \"I'll teach you, pay first\" is a scam: there is no bot, only your $50." } },
+    { a: true, from: { uz: "Telegram · «Vazifalar»", en: "Telegram · \"Tasks\"" },
+      m: { uz: "Postlarga like bosing, kuniga $50 oling. Birinchi 3 vazifa bepul, keyin «depozit» kerak.", en: "Like posts and earn $50 a day. The first 3 tasks are free, then you need a \"deposit\"." },
+      e: { uz: "Birinchi vazifalar uchun rost pul to'lab, ishonch uyg'otishadi, keyin katta «depozit» so'rab hammasini olishadi.", en: "They pay small amounts at first to build trust, then ask for a big \"deposit\" and take everything." } },
+    { a: true, from: { uz: "Video · Mashhur sportchi", en: "Video · Famous athlete" },
+      m: { uz: "Men 1 000 ta kuzatuvchimga pul sovg'a qilaman! Kartangiz ma'lumotini ostiga yozing.", en: "I'm giving money to 1,000 followers! Write your card details in the comments." },
+      e: { uz: "Bu AI bilan yasalgan soxta video bo'lishi mumkin. Mashhur odam sizdan karta ma'lumotini so'ramaydi.", en: "This may be an AI-made fake video. A famous person does not ask you for card details." } },
+    { a: true, from: { uz: "Telegram · «Hamyon yordami»", en: "Telegram · \"Wallet help\"" },
+      m: { uz: "Kripto hamyoningizni tiklaymiz. 12 so'zli maxfiy iborani (seed phrase) yuboring.", en: "We'll recover your crypto wallet. Send us your 12-word secret phrase (seed phrase)." },
+      e: { uz: "Seed phrase hamyonning kaliti. Uni bergan odam hamma narsasini yo'qotadi. Hech kim, hech qachon so'ramaydi.", en: "The seed phrase is the key to your wallet. Whoever gets it takes everything. No real service ever asks for it." } },
+
+    { a: false, from: { uz: "Ilova · Xavfsizlik", en: "App · Security" },
+      m: { uz: "Hisobingizga yangi qurilmadan kirildi. Siz emas bo'lsangiz, ilovaning o'zida parolni o'zgartiring.", en: "Your account was accessed from a new device. If this wasn't you, change your password in the app itself." },
+      e: { uz: "Havola yo'q, kod yo'q. Ilovaning o'ziga kirib tekshirishni aytyapti. Bu to'g'ri xavfsizlik ogohlantirishi.", en: "No link, no code. It tells you to check inside the app itself. That is a proper security alert." } },
+    { a: false, from: { uz: "SMS · Bank", en: "SMS · Bank" },
+      m: { uz: "Kartangiz muddati 2027-yil mart oyida tugaydi. Yangisini filialda yoki ilova orqali buyurtma qiling.", en: "Your card expires in March 2027. Order a new one at a branch or through the app." },
+      e: { uz: "Oddiy eslatma. Shoshiltirmaydi, havola va kod so'ramaydi.", en: "A plain reminder. It does not rush you or ask for a link or code." } },
+    { a: false, from: { uz: "SMS · Bank", en: "SMS · Bank" },
+      m: { uz: "Kartangizga 200 000 so'm kelib tushdi. Jo'natuvchi: A. Karimov.", en: "$20.00 arrived on your card. Sender: A. Karim." },
+      e: { uz: "Faqat kelgan pul haqida xabar. Hech narsa so'ralmayapti, qaytarishni ham talab qilmayapti.", en: "It only reports incoming money. It asks for nothing and does not demand it back." } },
+    { a: false, from: { uz: "Ilova · Yetkazib berish", en: "App · Delivery" },
+      m: { uz: "Buyurtmangiz yo'lda. Kuryer taxminan 10 daqiqada yetib keladi.", en: "Your order is on the way. The courier will arrive in about 10 minutes." },
+      e: { uz: "Siz buyurtma bergan ilovadan keldi, to'lov yoki havola so'ramayapti.", en: "It comes from the app you ordered through and asks for no payment or link." } },
+    { a: false, from: { uz: "SMS · Klinika", en: "SMS · Clinic" },
+      m: { uz: "Eslatma: ertaga soat 15:00 da shifokor qabuli. Bekor qilish uchun klinika ilovasiga kiring.", en: "Reminder: your doctor's appointment is tomorrow at 3:00 PM. To cancel, open the clinic app." },
+      e: { uz: "Siz yozilgan qabul haqida eslatma. Pul yoki ma'lumot so'ralmayapti.", en: "A reminder about an appointment you booked. It does not ask for money or information." } },
+    { a: false, from: { uz: "Email · Ilova do'koni", en: "Email · App store" },
+      m: { uz: "Oylik obunangiz 4.99 $ ga yangilandi. Boshqarish: telefoningiz sozlamalari, Obunalar bo'limi.", en: "Your monthly subscription renewed for $4.99. Manage it in your phone settings under Subscriptions." },
+      e: { uz: "Telefoningizning o'z sozlamalariga yo'naltiryapti, havola yoki qo'ng'iroq raqami yo'q.", en: "It points you to your phone's own settings, with no link or phone number." } },
+    { a: false, from: { uz: "Email · Kompaniya", en: "Email · Company" },
+      m: { uz: "Intervyu tasdiqlandi: dushanba soat 10:00, bizning ofisda. Hech qanday to'lov talab qilinmaydi.", en: "Interview confirmed: Monday at 10:00 AM at our office. No payment is required." },
+      e: { uz: "Aniq vaqt va joy bor, pul so'ralmayapti. Shunday bo'lishi kerak.", en: "A clear time and place, and no money asked. That is how it should be." } },
+    { a: false, from: { uz: "SMS · Bank", en: "SMS · Bank" },
+      m: { uz: "Xavfsizlik: bank xodimlari sizdan hech qachon SMS-kod, parol yoki karta PIN-kodini so'ramaydi.", en: "Security notice: bank staff will never ask you for an SMS code, password or card PIN." },
+      e: { uz: "Bu ogohlantirish: hech narsa so'ramaydi, faqat firibgarlardan himoya qiladi.", en: "A warning that asks for nothing and only protects you from scammers." } }
+  ];
+  function S(fu, fe, mu, me, eu, ee) { return { a: true, from: { uz: fu, en: fe }, m: { uz: mu, en: me }, e: { uz: eu, en: ee } }; }
+  function R(fu, fe, mu, me, eu, ee) { return { a: false, from: { uz: fu, en: fe }, m: { uz: mu, en: me }, e: { uz: eu, en: ee } }; }
+  Q = Q.concat([
+    S("Email · «Stipendiya»", "Email · \"Scholarship\"", "Tabriklaymiz, stipendiya g'olibisiz! Mablag'ni olish uchun $50 «rasmiylashtirish» to'lovini o'tkazing.", "Congratulations, you won a scholarship! To receive the funds, pay a $50 \"processing fee\".", "Haqiqiy stipendiya olish uchun pul to'lanmaydi. Pul talab qilsa, bu firibgarlik.", "A real scholarship never charges you to receive it. If they ask for money, it is a scam."),
+    S("Telegram · «Qabul»", "Telegram · \"Admissions\"", "Xorijdagi universitetga imtihonsiz qabul kafolatlanadi. Hujjatlarni tezlashtirish uchun $1 500 to'lang.", "Guaranteed admission to a foreign university without exams. Pay $1,500 to speed up your documents.", "Universitetlar qabulni pulga kafolatlamaydi. Faqat universitetning rasmiy saytidagi ariza va to'lov yo'lini ishlat.", "Universities do not sell guaranteed admission. Use only the application and payment route on the university's official website."),
+    S("Qo'ng'iroq · «Texnik yordam»", "Call · \"Tech support\"", "Kompyuteringizda virus topildi. Masofaviy ulanish dasturini o'rnating, men tozalab beraman.", "We found a virus on your computer. Install a remote access program and I will clean it for you.", "Notanish odamga masofaviy ulanish berish bilan u barcha hisoblaringizga kiradi. Haqiqiy kompaniyalar o'zi qo'ng'iroq qilmaydi.", "Giving a stranger remote access lets them into all your accounts. Real companies do not cold-call you about viruses."),
+    S("Brauzer · Qalqib chiquvchi oyna", "Browser · Pop-up", "Telefoningizda 5 ta virus topildi! Hozir tozalash uchun bosing.", "5 viruses found on your phone! Tap now to clean it.", "Veb-sahifa telefoningizni skanerlay olmaydi. Bu qo'rqitib dastur o'rnatishga undaydigan oyna.", "A web page cannot scan your phone. It is a scare pop-up meant to make you install something."),
+    S("SMS · «Mobil operator»", "SMS · \"Mobile carrier\"", "Raqamingiz yangilanmoqda. Tasdiqlash uchun kelgan kodni operatorga ayting.", "Your number is being updated. Tell the operator the code you receive to confirm.", "Kod orqali firibgar raqamingizni boshqa SIM-kartaga o'tkazib, hisoblaringizga kiradi. Kodni hech kimga aytma.", "With that code a scammer can move your number to another SIM and enter your accounts. Never read out a code."),
+    S("Email · Advokat", "Email · Lawyer", "Chet eldagi qarindoshingiz sizga $2 000 000 qoldirdi. Hujjatlarni rasmiylashtirish uchun $300 yuboring.", "A relative abroad left you $2,000,000. Send $300 to process the legal documents.", "Siz bilmagan merosdan katta pul tushmaydi. Oldindan to'lov so'ralsa, bu klassik firibgarlik.", "Large inheritances from unknown relatives do not exist. Asking for money first is a classic scam."),
+    S("Telegram · Ijara e'loni", "Telegram · Rental ad", "Markazda kvartira oyiga $200. Ko'rishdan oldin depozitni o'tkazing, chunki ko'p odam qiziqyapti.", "Central apartment for $200 a month. Send the deposit before viewing because many people are interested.", "Narx bozordan ancha past va ko'rmasdan pul so'ralyapti. Avval kvartirani ko'r, shartnoma tuz, keyin to'la.", "The price is far below market and they want money unseen. View the flat and sign a contract before paying."),
+    S("Email · «Direktor»", "Email · \"CEO\"", "Yetkazib beruvchining rekvizitlari o'zgardi. Mana yangi hisob raqami, bugun to'lovni shu yerga o'tkazing.", "Our supplier's bank details changed. Here is the new account, send today's payment there.", "Rekvizitlar o'zgarishi haqidagi xat firibgarlikning keng tarqalgan usuli. Avval ma'lum raqamga qo'ng'iroq qilib tasdiqla.", "A sudden bank-detail change by email is a common fraud. Confirm by phoning a number you already know."),
+    S("Telegram · Onlayn do'kon", "Telegram · Online shop", "Yangi telefon 70% chegirma, faqat bugun! To'lovni to'g'ridan-to'g'ri kartaga o'tkazing.", "New phone 70% off, today only! Pay directly to a personal card.", "Juda arzon narx, shoshiltirish va shaxsiy kartaga to'lov. Bular uchalasi birga bo'lsa, ehtimol firibgarlik.", "Too cheap, rushed and paid to a personal card. All three together usually means a scam."),
+    S("Telegram · Bot", "Telegram · Bot", "Do'stingiz sizga Premium sovg'a qildi! Qabul qilish uchun hisobingizga kiring: premium-gift.example", "A friend gifted you Premium! Log in to your account to accept: premium-gift.example", "Soxta kirish sahifasi akkauntingizni o'g'irlaydi. Sovg'ani faqat ilovaning o'zida ko'r.", "The fake login page steals your account. Check gifts only inside the app itself."),
+    S("Kafe · Wi-Fi", "Cafe · Wi-Fi", "Bepul Wi-Fi: ulanish uchun bank kartangizni tasdiqlang.", "Free Wi-Fi: confirm your bank card to connect.", "Wi-Fi karta ma'lumotini so'ramaydi. Ochiq tarmoqda bank ilovasini ham ishlatma.", "Wi-Fi never needs your card. Also avoid banking apps on open networks."),
+    S("Telegram · «Treyder»", "Telegram · \"Trader\"", "Hisobingizni men boshqaraman, foydaning 50% menga. Faqat savdo hisobingiz parolini yuboring.", "I will manage your account for 50% of profits. Just send me your trading account password.", "Parolni bergan odam hisobingizdagi barcha pulni olib qo'yishi mumkin. Hech kimga parol berma.", "Whoever has your password can take all the money in the account. Never share passwords."),
+    S("Telegram · Taklif", "Telegram · Invite", "Do'stingizni taklif qiling: har biri uchun $20 va haftasiga 15% foyda. Hozir $100 bilan qo'shiling.", "Invite friends: $20 each and 15% profit weekly. Join now with $100.", "Foydani yangi a'zolar pulidan to'laydigan piramida sxemasi. Oxirgi qo'shilganlar hamma narsani yo'qotadi.", "A pyramid scheme paying old members from new members' money. The latest joiners lose everything."),
+    S("Sayt · «Kafolatchi»", "Website · \"Escrow\"", "Sotuvchi bilan kelishdingiz. Xavfsiz to'lov uchun bizning kafolatchi saytimizdan to'lang: escrow-safe.example", "You agreed with the seller. For a safe payment use our escrow site: escrow-safe.example", "Sotuvchi o'zi tavsiya qilgan soxta kafolat xizmati ko'pincha uning o'zi. Kafolatchini o'zing tanla.", "An escrow service recommended by the seller is often the seller. Choose the escrow service yourself."),
+    S("Qo'ng'iroq · «Politsiya»", "Call · \"Police\"", "Siz firibgarlikda gumon qilinyapsiz. Tekshiruv uchun pulingizni maxsus hisobga o'tkazing, hech kimga aytmang.", "You are suspected of fraud. For the investigation move your money to a special account and tell no one.", "Haqiqiy huquqni muhofaza qilish idoralari telefon orqali pul o'tkazishni talab qilmaydi. Qo'ng'iroqni to'xtat.", "Real law enforcement never asks you to transfer money by phone. Hang up."),
+    S("SMS · Onlayn bozor", "SMS · Marketplace", "Siz 1 000 000-xaridor bo'ldingiz! Sovg'ani olish uchun yetkazib berish to'lovini yuboring.", "You are our 1,000,000th customer! Pay the delivery fee to claim your gift.", "Yutuq uchun pul to'lanmaydi. Sovg'a yo'q, faqat to'lovingizni olishadi.", "You do not pay to receive a prize. There is no gift, only your payment."),
+    S("Telegram · «Kredit»", "Telegram · \"Loan\"", "Kredit 100% tasdiqlandi, tekshiruvsiz! Sug'urta uchun avval $40 to'lang.", "Loan 100% approved, no checks! Pay a $40 insurance fee first.", "Haqiqiy kreditdan pul oldindan so'ralmaydi, komissiya qarzdan ushlanadi. Oldindan to'lov firibgarlik belgisi.", "A real lender deducts fees from the loan, not before it. An upfront fee is a scam sign."),
+    S("SMS · «Undiruvchi»", "SMS · \"Collector\"", "Sizda bank qarzi bor. Bugun to'lamasangiz, ish joyingiz va qarindoshlaringizga xabar beramiz.", "You owe a bank debt. If you do not pay today we will tell your employer and relatives.", "Qo'rqitish va shoshiltirish firibgarlar usuli. Qarzni faqat o'z bankingdagi rasmiy hisobingdan tekshir.", "Threats and urgency are scammer tactics. Check any debt only in your own bank account."),
+    S("Email · QR kod", "Email · QR code", "Hisobingizni tasdiqlash uchun ilova ichidagi emas, shu xatdagi QR kodni skanerlang.", "To verify your account scan the QR code in this email, not the one in the app.", "Email ichidagi QR kod sizni soxta sahifaga olib borishi mumkin. Tasdiqlashni faqat ilovaning o'zida qil.", "A QR code in an email can lead to a fake page. Verify only inside the app itself."),
+    S("Qo'ng'iroq · «Aksiya»", "Call · \"Promotion\"", "Siz telefon yutdingiz! Yetkazib berish uchun karta raqami va muddatini ayting.", "You won a phone! To deliver it, tell us your card number and expiry date.", "Yetkazish uchun karta ma'lumoti kerak emas. Bu pulingni yechib olish uchun.", "Delivery does not need card details. This is to take your money."),
+    S("Telegram · «Agentlik»", "Telegram · \"Agency\"", "Evropada o'qish, viza 100% kafolat. Avval $800 to'lang, qolganini keyin.", "Study in Europe, 100% visa guarantee. Pay $800 first, the rest later.", "Hech kim vizani kafolatlay olmaydi, uni elchixona beradi. Kafolat va oldindan to'lov birga bo'lsa, ehtiyot bo'l.", "No agent can guarantee a visa, only the embassy decides. Guarantee plus upfront payment is a warning."),
+    S("Instagram · Reklama", "Instagram · Ad", "Sun'iy intellektli savdo boti 24/7 ishlaydi, kuniga 5% foyda. $100 bilan boshlang.", "AI trading bot works 24/7, 5% profit a day. Start with $100.", "«AI» so'zi foydani kafolatlamaydi. Hech bir bot kuniga 5% ni uzoq vaqt bermaydi.", "The word \"AI\" does not guarantee profit. No bot delivers 5% a day for long."),
+    S("Video qo'ng'iroq · «Jiyan»", "Video call · \"Nephew\"", "Xola, avariyaga tushdim, shoshilinch $500 kerak. Telefonim buzuq, shu raqamga yuboring.", "Aunt, I had an accident, I urgently need $500. My phone is broken, send it to this number.", "Yuz va ovozni AI bilan soxtalashtirish mumkin. Oilangdagi boshqa odamga qo'ng'iroq qilib tasdiqla.", "Face and voice can be faked with AI. Confirm by calling another family member."),
+    S("Telegram · «Airdrop»", "Telegram · \"Airdrop\"", "Sizga 500 token airdrop! Olish uchun hamyonni ulang: airdrop-claim.example", "You received a 500 token airdrop! Connect your wallet to claim: airdrop-claim.example", "Soxta sayt hamyoningiz ruxsatini o'g'irlab, mablag'ni tortib oladi. Noma'lum saytga hamyon ulama.", "A fake site tricks you into approving access and drains your wallet. Never connect a wallet to an unknown site."),
+    S("Instagram · DM", "Instagram · DM", "Men chet eldagi shifokorman, sizni sevib qoldim. Sovg'a yuboryapman, bojxona uchun pul kerak.", "I am a doctor working abroad and I have fallen for you. I am sending you a gift, I need money for customs.", "Hech qachon ko'rmagan odamga pul yuborma. Sevgi va pul so'rovi birga kelsa, bu firibgarlik.", "Never send money to someone you have not met. Romance plus a money request is a scam."),
+    S("Telegram · «Kuryer ishi»", "Telegram · \"Courier job\"", "Kuryer ishi, oyiga $1 000. Forma va sumka uchun avval $20 yuboring.", "Courier job, $1,000 a month. Send $20 first for the uniform and bag.", "Haqiqiy ish beruvchi ishga kirish uchun pul olmaydi.", "A real employer does not charge you to start work."),
+    S("Qo'ng'iroq · «Bank»", "Call · \"Bank\"", "Tekshiruv uchun karta raqamingiz va orqasidagi uch xonali CVV kodni ayting.", "For verification, read me your card number and the three-digit CVV on the back.", "Bank sizning karta ma'lumotlaringizni bilishi kerak emas va so'ramaydi. Qo'ng'iroqni to'xtat.", "A bank does not need to ask for your card details. Hang up."),
+    S("SMS · «Elektr»", "SMS · \"Electric\"", "Elektr 2 soatdan keyin o'chiriladi! Qarzni hozir to'lang: tolov-elektr.example", "Your power will be cut in 2 hours! Pay your balance now: power-pay.example", "Shoshiltirish va havola birga bo'lsa, to'xta. Qarzni faqat o'zing ishlatadigan rasmiy ilovada tekshir.", "Urgency plus a link means stop. Check the balance only in the official app you already use."),
+    S("Instagram · «Qo'llab-quvvatlash»", "Instagram · \"Support\"", "Akkauntingiz qoidabuzarlik tufayli 24 soatda o'chiriladi. Apellyatsiya uchun havolani bosing.", "Your account will be deleted in 24 hours for a violation. Click the link to appeal.", "Platformalar bunday havolali DM yubormaydi. Bu parolingni o'g'irlash uchun. Shikoyatni faqat ilova sozlamalaridan yubor.", "Platforms do not send appeal links by DM. It steals your password. Appeal only through app settings."),
+    S("Telegram · Do'st", "Telegram · Friend", "Voy, bu videoda sen bormisan?? Mana: video-korish.example", "Wow, is that you in this video?? Look: watch-video.example", "Do'stingning akkaunti buzilgan bo'lishi mumkin va havola seni ham buzadi. Ochmasdan oldin unga boshqa yo'l bilan yoz.", "Your friend's account may be hacked and the link will hack yours too. Message them another way before opening."),
+    S("Marketplace · Xaridor", "Marketplace · Buyer", "Men $300 yubordim, adashib $500 yuboribman. Farqini qaytarib yuboring.", "I sent $300 but accidentally sent $500. Please return the difference.", "Soxta to'lov kvitansiyasi bilan ko'proq pul qaytarishga undaydi. Pul haqiqatan tushganini o'z bank ilovangda tekshir.", "A fake receipt pushes you to refund extra. Check that the money truly arrived in your own bank app."),
+    S("SMS · «Bojxona»", "SMS · \"Customs\"", "Posilkangiz bojxonada. Chiqarish uchun $15 bojxona to'lovini hozir to'lang.", "Your parcel is held at customs. Pay a $15 customs fee now to release it.", "Kutmagan posilka va to'lov havolasi klassik usul. Bojxona to'lovini faqat rasmiy portal orqali tekshir.", "An unexpected parcel with a payment link is a classic trick. Check customs fees only on the official portal."),
+    S("Telegram · «Direktor»", "Telegram · \"Boss\"", "Do'konga borib 5 ta sovg'a kartasi sotib ol, kodlarni menga yubor. Hozir uchrashuvdaman.", "Go to a shop, buy 5 gift cards and send me the codes. I am in a meeting.", "Sovg'a kartasi kodlari naqd pulga o'xshaydi va qaytarib bo'lmaydi. Boshliq shunday so'ramaydi, uni boshqa yo'l bilan tekshir.", "Gift card codes are like cash and cannot be recovered. A real boss does not ask this. Verify another way."),
+    S("Telegram · «Sertifikat»", "Telegram · \"Certificates\"", "ACCA sertifikatini imtihonsiz olasiz, $200 to'lang. Rasmiy bazaga ham kiritamiz.", "Get an ACCA certificate without sitting exams for $200. We will add you to the official database too.", "Sertifikatni faqat imtihon topshirib olinadi. Soxta hujjat bilan ishdan haydalish va taqiqlanish xavfi bor.", "Certificates are earned only by passing exams. A fake credential risks dismissal and a ban."),
+    S("Instagram · Komment", "Instagram · Comment", "Izoh qoldirgan edingiz, yordam beramiz. Bank rasmiy akkaunti, DM ga karta ma'lumotingizni yuboring.", "You left a comment, we will help. Official bank account, send your card details by DM.", "Izohga javob beruvchi soxta «rasmiy» akkauntlar bor. Bank DM da karta ma'lumotini so'ramaydi.", "Fake \"official\" accounts reply to comments. A bank never asks for card details in DMs."),
+    S("Email · Parol", "Email · Password", "Siz so'ramagan parolni tiklash havolasi: parolni-tiklash.example", "A password reset link you did not request: reset-password.example", "O'zing so'ramagan tiklash xati phishing bo'lishi mumkin. Havolani bosma, ilovaga o'zing kirib parolni o'zgartir.", "A reset you did not request may be phishing. Do not click, go to the app yourself and change your password."),
+    S("Telegram · «Qaytarish xizmati»", "Telegram · \"Recovery service\"", "Avval firibgarlar olgan pulingizni qaytaramiz. Komissiya $100, oldindan.", "We will recover the money scammers took from you. Commission $100, upfront.", "Firibgarlikka uchraganlarga yana firibgarlar yozadi. Pulni qaytarish xizmati oldindan to'lov so'ramaydi.", "Scam victims get targeted by new scammers. A real recovery service does not ask for payment upfront."),
+    S("SMS · «Bank»", "SMS · \"Bank\"", "Kartangizdan 2 500 000 so'm yechildi. Bekor qilish uchun shu raqamga qo'ng'iroq qiling: +998 90 000 00 00", "$250 was charged to your card. To cancel call this number: +1 555 010 0100", "Xabardagi raqamga qo'ng'iroq qilsang, firibgar «bank xodimi» bo'lib karta ma'lumotini so'raydi. Karta orqasidagi rasmiy raqamga qo'ng'iroq qil.", "Call the number in the message and a scammer posing as the bank asks for your card details. Use the official number on the back of your card."),
+    S("Email · Faktura", "Email · Invoice", "To'lov kutilmoqda. Hisob-fakturani ochish uchun faktura.zip faylini yuklab oling.", "Payment pending. Download invoice.zip to open the invoice.", "Kutilmagan arxiv fayli ichida zararli dastur bo'lishi mumkin. Noma'lum jo'natuvchining faylini ochma.", "An unexpected archive may contain malware. Never open files from unknown senders."),
+
+    R("Email · Ilova", "Email · App", "Parolni tiklash kodi: 551203. (Siz so'radingiz.) Uni hech kimga bermang.", "Password reset code: 551203. (You requested it.) Do not share it with anyone.", "Siz o'zingiz so'ragansiz, havola yo'q, kodni ilovaga o'zing kiritasan. Faqat kodni boshqaga aytma.", "You requested it, there is no link, and you enter the code yourself. Just never tell it to anyone else."),
+    R("SMS · Bank", "SMS · Bank", "Oylik ko'chirma tayyor. Uni bank ilovangizda ko'rishingiz mumkin.", "Your monthly statement is ready. You can view it in your bank app.", "Xabar sizni o'z ilovangizga yo'naltiryapti, havola yoki so'rov yo'q.", "It points you to your own app and has no link or request."),
+    R("Ilova · Buyurtma", "App · Order", "Buyurtmangiz jo'natildi. Kuzatish: ilovadagi «Buyurtmalarim» bo'limi.", "Your order has shipped. Track it in the \"My orders\" section of the app.", "Siz buyurtma bergan ilovadan keldi va faqat ilovaning o'ziga yo'naltiryapti.", "It comes from the app you ordered through and points only to the app itself."),
+    R("SMS · Sug'urta", "SMS · Insurance", "Sug'urta polisingiz 30 kunda tugaydi. Yangilash uchun agentingiz yoki ilova orqali murojaat qiling.", "Your insurance policy expires in 30 days. Renew through your agent or the app.", "Shoshiltirish yo'q, havola yo'q, pul so'ralmayapti.", "No rush, no link and no money request."),
+    R("Universitet · Portal", "University · Portal", "Stipendiya natijalari universitet portalida e'lon qilindi. Hech qanday to'lov talab qilinmaydi.", "Scholarship results are published on the university portal. No payment is required.", "Natijalar rasmiy portalda, to'lov so'ralmayapti. To'g'ri xabar.", "Results are on the official portal and no payment is asked. A proper message."),
+    R("Email · Aviakompaniya", "Email · Airline", "Reysingiz tasdiqlandi: 14-yanvar, 08:30. Bron raqami: K7M2QP. Tafsilotlarni ilovada ko'ring.", "Your flight is confirmed: 14 January, 08:30. Booking reference: K7M2QP. See details in the app.", "Siz bron qilgansiz, hech narsa so'ralmayapti, faqat tafsilotlar.", "You made the booking and nothing is asked, just details."),
+    R("Email · Kompaniya", "Email · Company", "Xush kelibsiz! Birinchi ish kuningiz dushanba. Kerakli hujjatlar ro'yxati ilovada.", "Welcome! Your first day is Monday. The list of required documents is in the app.", "Pul so'ralmayapti, aniq reja bor. Haqiqiy onboarding xabari.", "No money asked and a clear plan. A normal onboarding message."),
+    R("SMS · Do'kon", "SMS · Store", "To'lov qabul qilindi: 120 000 so'm. Xaridingiz uchun rahmat.", "Payment received: $12.00. Thank you for your purchase.", "Faqat to'lov tasdig'i. Hech narsa so'ramaydi.", "Just a payment confirmation. It asks for nothing."),
+    R("Ilova · Xavfsizlik", "App · Security", "Yangi qurilmadan kirish kodi: 903417. Siz emassiz? Ilovada parolni o'zgartiring.", "Login code from a new device: 903417. Not you? Change your password in the app.", "Kod faqat siz kirmoqchi bo'lganingizda keladi va havolasiz.", "The code arrives only when you try to sign in, and has no link."),
+    R("SMS · Bank", "SMS · Bank", "Kartangizdan chet eldagi xarid: $12.50. Bu siz bo'lmasangiz, bank ilovasida kartani bloklang.", "Card purchase abroad: $12.50. If this was not you, block the card in your bank app.", "Xabar sizni ilovaga yo'naltiryapti, kod yoki havola so'ramayapti.", "It sends you to your app and asks for no code or link."),
+    R("Qo'ng'iroq · Kuryer", "Call · Courier", "Salom, men kuryerman. Buyurtmangiz eshik oldida. Qaysi qavat edi?", "Hi, I'm the courier. Your order is at the door. Which floor is it?", "Siz buyurtma bergansiz va u faqat yetkazib berish uchun yo'l so'rayapti, pul yoki kod yo'q.", "You placed the order and he only asks for directions, no money or code."),
+    R("SMS · Sizning buyurtma", "SMS · Your order", "Posilkani olish kodi: 4821. Uni faqat kuryerga ko'rsating.", "Parcel pickup code: 4821. Show it only to the courier.", "Siz buyurtma bergan bo'lsangiz, bu yetkazib berishni tasdiqlash kodi. Uni boshqa odamga bermang.", "If you placed an order, this is a delivery confirmation code. Do not give it to anyone else."),
+    R("SMS · Bank filiali", "SMS · Branch", "Filialga yozilganingiz tasdiqlandi: ertaga soat 11:00. Pasportingizni olib keling.", "Your branch appointment is confirmed: tomorrow at 11:00. Bring your passport.", "Siz yozilgansiz va xabar faqat vaqtni eslatadi. Pul so'ralmayapti.", "You booked it and the message only confirms a time. No money asked."),
+    R("SMS · Kutubxona", "SMS · Library", "Kitobni qaytarish muddati 3 kundan keyin tugaydi. Muddatni ilovada uzaytirishingiz mumkin.", "Your book is due in 3 days. You can renew it in the app.", "Oddiy eslatma, pul va maxfiy ma'lumot so'ralmayapti.", "A simple reminder with no money or private data requested."),
+    R("Ilova · To'lov", "App · Payment", "Kommunal to'lov muvaffaqiyatli o'tdi: 87 000 so'm. Kvitansiya ilovada saqlandi.", "Utility payment completed: $38. Receipt saved in the app.", "Faqat to'lov tasdig'i, hech narsa talab qilinmaydi.", "Only a payment confirmation, nothing is demanded."),
+    R("Email · Obuna", "Email · Subscription", "Obunangiz bekor qilindi. Joriy davr oxirigacha foydalanishingiz mumkin.", "Your subscription was cancelled. You can use it until the end of the current period.", "Siz bekor qilgansiz va xabar faqat tasdiqlaydi.", "You cancelled it and the message only confirms."),
+    R("SMS · Soliq", "SMS · Tax", "Soliq to'lovi muddati yaqinlashmoqda. Tafsilotlarni shaxsiy kabinetingizga o'zingiz kirib tekshiring.", "A tax payment deadline is coming up. Check the details by logging into your own account.", "Havola va tahdid yo'q, o'zing kirib tekshir deydi. Bu to'g'ri uslub.", "No link, no threat, it tells you to log in yourself. That is the right approach."),
+    R("SMS · Ish beruvchi", "SMS · Employer", "Bugun ish haqi kuni. Mablag' 18:00 gacha kartangizga tushadi.", "Today is payday. Funds will arrive on your card by 6:00 PM.", "Faqat ma'lumot beradi, hech narsa so'ramaydi.", "It only informs you and asks for nothing."),
+    R("Ilova · Bank", "App · Bank", "Yangi funksiya: ilovada kunlik xarajat limitini o'rnatishingiz mumkin.", "New feature: you can now set a daily spending limit in the app.", "Oddiy yangilik xabari, hech narsa so'ralmayapti.", "An ordinary feature notice that asks for nothing."),
+    R("SMS · Bank", "SMS · Bank", "Siz 150 000 so'm o'tkazdingiz. Qabul qiluvchi: Aziz K. Agar bu siz bo'lmasangiz, ilovada kartani bloklang.", "You transferred $15.00. Recipient: Aziz K. If this was not you, block the card in your app.", "Faqat sizning o'tkazmangiz tasdig'i va to'g'ri maslahat.", "A confirmation of your own transfer with sound advice."),
+    R("Ilova · Yetkazib berish", "App · Delivery", "Buyurtma biroz kechikmoqda, uzr so'raymiz. Taxminan 15 daqiqa.", "Your order is a bit delayed, sorry. About 15 minutes.", "Ma'lumot beradi va pul so'ramaydi.", "Informs you and does not ask for money."),
+    R("SMS · Operator", "SMS · Carrier", "Tarif to'lovi muddati 5 kundan keyin. Balansni ilovada ko'rishingiz mumkin.", "Your plan payment is due in 5 days. You can check your balance in the app.", "Eslatma xolos, havola yo'q.", "Just a reminder, no link."),
+    R("SMS · Avtotulov", "SMS · Autopay", "Ertaga internet uchun 99 000 so'm avtomatik yechiladi. O'zgartirish: ilova sozlamalari.", "Tomorrow $9.90 will be charged automatically for your internet. To change it: app settings.", "Oldindan ogohlantiryapti va o'zgartirishni sozlamalarga yo'naltiryapti.", "It warns you in advance and sends you to settings to change it."),
+    R("Email · Imtihon markazi", "Email · Exam centre", "Imtihoningiz 12-mart kuni. Kirish chiptasi shaxsiy hisobingizda tayyor.", "Your exam is on 12 March. Your admission notice is ready in your account.", "Sana va joy aniq, pul yoki parol so'ralmayapti.", "Date and place are clear, with no money or password asked."),
+    R("Ilova · Do'kon", "App · Store", "Qaytarilgan mablag' 3 ish kunida kartangizga tushadi.", "Your refund will reach your card within 3 business days.", "Siz qaytarishni so'ragansiz va xabar faqat muddatni aytyapti.", "You requested the refund and the message only gives a timeline."),
+    R("SMS · Do'kon", "SMS · Store", "Xaridni tasdiqlash kodi: 774120. Siz xarid qilmayotgan bo'lsangiz, e'tibor bermang.", "Purchase confirmation code: 774120. If you are not making a purchase, ignore this.", "Kod faqat siz hozir xarid qilayotganda kerak. Qaytarib bermang va hech kimga aytmang.", "The code matters only if you are buying right now. Do not pass it on to anyone."),
+    R("SMS · Bank", "SMS · Bank", "Kartangiz PIN-kodi muvaffaqiyatli o'zgartirildi. Bu siz bo'lmasangiz, bank ilovasida kartani bloklang.", "Your card PIN was changed successfully. If this was not you, block the card in your bank app.", "Xabar nima bo'lganini aytadi va muammo bo'lsa o'z ilovangga yo'naltiradi. Yangi PIN yoki kod so'ralmayapti.", "It tells you what happened and sends you to your own app if something is wrong. No PIN or code is requested.")
+  ]);
+
+  var lang = "uz", state = null, beat = null;
+  try { var sv = localStorage.getItem("fz-lang"); if (sv === "uz" || sv === "en") lang = sv; } catch (e) {}
+  var m = /^#b(\d{1,2})$/.exec(location.hash || "");
+  if (m && +m[1] <= 10) beat = +m[1];
+
+  var app = document.getElementById("app");
+  function t() { return T[lang]; }
+  function el(html) { var d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  var SEEN_KEY = "fz-seen2", memSeen = [];
+  function loadSeen() { try { var v = JSON.parse(localStorage.getItem(SEEN_KEY) || "[]"); if (Array.isArray(v)) return v; } catch (e) {} return memSeen; }
+  function saveSeen(v) { memSeen = v; try { localStorage.setItem(SEEN_KEY, JSON.stringify(v)); } catch (e) {} }
+  function makeDeck() {
+    var seen = loadSeen();
+    function pool(isScam) { return Q.map(function (q, i) { return i; }).filter(function (i) { return Q[i].a === isScam && seen.indexOf(i) < 0; }); }
+    var rp = pool(false), sp = pool(true);
+    if (rp.length < 4 || sp.length < 6) { seen = []; rp = pool(false); sp = pool(true); }
+    var pick = shuffle(rp).slice(0, 4).concat(shuffle(sp).slice(0, 6));
+    saveSeen(seen.concat(pick));
+    return shuffle(pick.slice()).map(function (i) { return Q[i]; });
+  }
+
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem("fz-lang", l); } catch (e) {}
+    document.getElementById("l-uz").setAttribute("aria-pressed", l === "uz");
+    document.getElementById("l-en").setAttribute("aria-pressed", l === "en");
+    document.documentElement.lang = l;
+    document.title = t().title;
+    render();
+  }
+
+  function render() {
+    if (!state) return renderIntro();
+    if (state.i >= state.deck.length) return renderResult();
+    renderCard();
+  }
+
+  function renderIntro() {
+    var c = t();
+    var b = beat !== null ? '<div class="banner">' + esc(c.beat(beat)) + "</div>" : "";
+    app.innerHTML = '<div class="intro">' + b + "<h1>" + esc(c.title) + "</h1><p class=\"muted\">" + esc(c.lead) + "</p><ul>" +
+      c.rules.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + '</ul><button class="btn" id="go" type="button">' + esc(c.start) + "</button></div>";
+    document.getElementById("go").onclick = function () { state = { deck: makeDeck(), i: 0, score: 0, answered: false }; render(); };
+  }
+
+  function renderCard() {
+    var c = t(), q = state.deck[state.i], n = state.deck.length;
+    app.innerHTML = '<div class="progress"><span>' + (state.i + 1) + "/" + n + '</span><div class="bar"><i style="width:' + (state.i / n * 100) + '%"></i></div></div>' +
+      '<div class="card" id="card"><div class="from"><span>' + esc(q.from[lang]) + '</span></div><div class="bubble">' + esc(q.m[lang]) + "</div>" +
+      '<div class="choices"><button class="choice" id="c-scam" type="button">' + esc(c.scam) + '</button><button class="choice" id="c-real" type="button">' + esc(c.real) + "</button></div>" +
+      '<div id="fb"></div></div><p class="hint">' + esc(c.swipe) + "</p>";
+    requestAnimationFrame(function () { var bar = app.querySelector(".bar > i"); if (bar) bar.style.width = ((state.i) / n * 100) + "%"; });
+    document.getElementById("c-scam").onclick = function () { answer(true); };
+    document.getElementById("c-real").onclick = function () { answer(false); };
+    attachSwipe(document.getElementById("card"));
+    state.answered = false;
+  }
+
+  function answer(saidScam) {
+    if (state.answered) return;
+    state.answered = true;
+    var c = t(), q = state.deck[state.i], ok = saidScam === q.a;
+    if (ok) state.score++;
+    var bs = document.getElementById("c-scam"), br = document.getElementById("c-real");
+    bs.disabled = br.disabled = true;
+    var pick = saidScam ? bs : br;
+    pick.classList.add(ok ? "picked-good" : "picked-bad");
+    var last = state.i === state.deck.length - 1;
+    var fb = el('<div class="feedback ' + (ok ? "good" : "bad") + '"><strong>' + esc(ok ? c.right : c.wrong) + " · " + esc(q.a ? c.scam : c.real) + "</strong><p>" + esc(q.e[lang]) +
+      '</p><button class="btn" id="nx" type="button">' + esc(last ? c.finish : c.next) + "</button></div>");
+    document.getElementById("fb").appendChild(fb);
+    var nx = document.getElementById("nx");
+    nx.onclick = function () { state.i++; render(); window.scrollTo(0, 0); };
+    nx.focus({ preventScroll: true });
+  }
+
+  function attachSwipe(card) {
+    var sx = null, dx = 0;
+    card.addEventListener("pointerdown", function (e) { if (e.target.closest("button")) return; sx = e.clientX; dx = 0; });
+    card.addEventListener("pointermove", function (e) { if (sx === null) return; dx = e.clientX - sx; card.style.transform = "translateX(" + Math.max(-80, Math.min(80, dx)) + "px) rotate(" + dx / 40 + "deg)"; });
+    function end() { if (sx === null) return; card.style.transform = ""; if (!state.answered && Math.abs(dx) > 70) answer(dx < 0); sx = null; }
+    card.addEventListener("pointerup", end);
+    card.addEventListener("pointercancel", function () { card.style.transform = ""; sx = null; });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (!state || state.i >= state.deck.length || state.answered) return;
+    if (e.key === "ArrowLeft") answer(true);
+    if (e.key === "ArrowRight") answer(false);
+  });
+
+  function titleFor(n) { var ts = t().titles; for (var i = 0; i < ts.length; i++) if (n >= ts[i][0]) return ts[i][1]; return ts[ts.length - 1][1]; }
+
+  function renderResult() {
+    var c = t(), n = state.score;
+    var link = location.href.split("#")[0] + "#b" + n;
+    var text = c.shareText(n, link);
+    var cmp = "";
+    if (beat !== null) cmp = '<div class="banner">' + esc(n > beat ? c.beatWin(beat) : n === beat ? c.beatTie(beat) : c.beatLose(beat)) + "</div>";
+    app.innerHTML = '<div class="result">' + cmp +
+      '<div class="score"><div class="num">' + n + "<span>/10</span></div><div class=\"title\">" + esc(titleFor(n)) + '</div><div class="by">FINAI.UZ</div></div>' +
+      '<div class="row"><textarea class="sharebox" id="sh" rows="3" readonly aria-label="' + esc(c.copy) + '">' + esc(text) + "</textarea>" +
+      '<button class="btn" id="cp" type="button">' + esc(c.copy) + '</button><div class="copied" id="cd" aria-live="polite"></div>' +
+      '<button class="btn ghost" id="ag" type="button">' + esc(c.again) + "</button></div>" +
+      '<div class="lessons"><h2>' + esc(c.rules2) + "</h2><ul>" + c.tips.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" +
+      '<p class="muted">' + esc(c.more) + '<a href="https://www.instagram.com/finai.uz" target="_blank" rel="noopener">@finai.uz</a></p></div>';
+    document.getElementById("ag").onclick = function () { state = { deck: makeDeck(), i: 0, score: 0, answered: false }; render(); window.scrollTo(0, 0); };
+    document.getElementById("cp").onclick = function () {
+      var ta = document.getElementById("sh"), cd = document.getElementById("cd");
+      function fallback() { ta.focus(); ta.select(); cd.textContent = c.copyFail; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { cd.textContent = c.copied; }, fallback);
+      } else fallback();
+    };
+  }
+
+  document.getElementById("l-uz").onclick = function () { setLang("uz"); };
+  document.getElementById("l-en").onclick = function () { setLang("en"); };
+  setLang(lang);
+})();
+</script>
+
+</body></html>
