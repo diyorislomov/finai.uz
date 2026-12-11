@@ -1,7 +1,8 @@
 (function(){
 var LK="finai-games-language-v1",PK="finai-learn-v1";
 var S={
- en:{learn:"Learn",games:"Games",tracks:"Tracks",home:"Home",lessons:"lessons",lesson:"lesson",min:"min",soon:"Coming soon",done:"Done",start:"Start",cont:"Continue",
+ en:{findH:"Find a <em>lesson</em>",findP:"Search in English or Uzbek.",searchL:"Search lessons",searchPh:"e.g. inflation, Python, AI",fTrack:"Track",fStatus:"Status",trackAll:"All tracks",fAll:"All",fNew:"Not started",fDone:"Done",resN:"{n} lessons",res1:"1 lesson",res0:"No lessons match",noRes:"No lessons match. Try another word or clear the filters.",clearF:"Clear filters",
+  learn:"Learn",games:"Games",tracks:"Tracks",home:"Home",lessons:"lessons",lesson:"lesson",min:"min",soon:"Coming soon",done:"Done",start:"Start",cont:"Continue",
   heroK:"FinAI Learn · Free · No sign-up",heroH:"Finance, data & AI, <em>one lesson</em> at a time.",heroP:"Short visual lessons with slides, hands-on tools and quizzes. Built from FinAI reels, made for future CFOs and data people.",
   startFirst:"Start the first lesson",browse:"Browse tracks",xp:"XP",streak:"Day streak",completed:"Completed",
   contK:"Continue where you left off",tracksH:"Pick a <em>track</em>",tracksP:"Three paths, one brand of thinking.",newH:"Newest <em>lessons</em>",newP:"Fresh from the reels.",
@@ -20,7 +21,8 @@ var S={
   progH:"Your progress",progP:"Saved only in this browser. Back it up to move it to another phone or browser.",exportB:"Export",importB:"Import",
   codeL:"Your backup code",copy:"Copy",copied:"Copied",dlJson:"Download .json",pasteL:"Paste a backup code, or choose a .json file",chooseFile:"Choose .json file",
   restore:"Restore progress",confirmImp:"This replaces your current progress in this browser. Continue?",restored:"Progress restored",badCode:"That doesn't look like a FinAI Learn backup."},
- uz:{learn:"O'rganish",games:"O'yinlar",tracks:"Yo'nalishlar",home:"Bosh sahifa",lessons:"dars",lesson:"dars",min:"daq",soon:"Tez kunda",done:"Tugadi",start:"Boshlash",cont:"Davom etish",
+ uz:{findH:"<em>Dars</em> qidirish",findP:"O'zbek yoki ingliz tilida qidiring.",searchL:"Darslarni qidirish",searchPh:"masalan: inflyatsiya, Python, AI",fTrack:"Yo'nalish",fStatus:"Holat",trackAll:"Barcha yo'nalishlar",fAll:"Barchasi",fNew:"Boshlanmagan",fDone:"Tugatilgan",resN:"{n} ta dars",res1:"1 ta dars",res0:"Mos dars yo'q",noRes:"Mos dars topilmadi. Boshqa so'z bilan urinib ko'ring yoki filtrlarni tozalang.",clearF:"Filtrlarni tozalash",
+  learn:"O'rganish",games:"O'yinlar",tracks:"Yo'nalishlar",home:"Bosh sahifa",lessons:"dars",lesson:"dars",min:"daq",soon:"Tez kunda",done:"Tugadi",start:"Boshlash",cont:"Davom etish",
   heroK:"FinAI Learn · Bepul · Ro'yxatdan o'tmasdan",heroH:"Moliya, data va AI: <em>har kuni bir dars</em>.",heroP:"Slaydlar, amaliy vositalar va testlardan iborat qisqa vizual darslar. FinAI reelslari asosida, kelajak CFO va data mutaxassislari uchun.",
   startFirst:"Birinchi darsni boshlash",browse:"Yo'nalishlarni ko'rish",xp:"XP",streak:"Kunlik seriya",completed:"Tugatilgan",
   contK:"To'xtagan joyingizdan davom eting",tracksH:"<em>Yo'nalish</em> tanlang",tracksP:"Uch yo'l, bitta fikrlash uslubi.",newH:"Eng yangi <em>darslar</em>",newP:"Reelslardan yangi.",

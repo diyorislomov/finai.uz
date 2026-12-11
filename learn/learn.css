@@ -179,3 +179,19 @@ body.fsm .dctl{position:fixed;left:0;right:0;bottom:18px;z-index:101}body.fsm .d
 .row-c{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.btn{cursor:pointer}
 @media(max-width:760px){.badges{grid-template-columns:repeat(2,1fr)}}
 .toast{max-width:calc(100% - 40px);width:max-content;text-align:center;border-radius:18px;line-height:1.35;box-sizing:border-box}
+
+/* v3: lesson finder */
+.finder{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.flabel{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.search{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:0 12px}
+.search span{font-size:20px;color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16px;padding:12px 0;color:var(--ink);outline:none}
+.search:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px #7A9E8355}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;min-height:38px;font-size:13px;font-weight:800;color:var(--muted)}
+.chip:hover{border-color:var(--sage)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.fcount{margin:14px 0 10px;font-size:13px;font-weight:800;color:var(--muted)}
+.finder .grid2{gap:12px}
+#find,#tracks{scroll-margin-top:72px}
+@media(max-width:760px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-18px;margin-right:-18px;padding:0 18px}.chips::-webkit-scrollbar{display:none}.chip{flex:none}}
