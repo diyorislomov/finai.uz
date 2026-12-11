@@ -12,7 +12,9 @@ var S={
   complete:"Mark lesson complete",completedL:"Lesson complete",nextLesson:"Next lesson →",keyIdeas:"Key ideas",sources:"Sources",
   noSlides:"Slides for this lesson are on the way.",soonL:"This lesson is being prepared. Follow @finai.uz to hear when it drops.",trackProg:"of lessons done",
   calcH:"Your money vs inflation",calcP:"Move the sliders to see what your savings are really worth.",amount:"Amount saved (so'm)",years:"Years",infl:"Inflation a year",rate:"Interest you earn a year",
-  nominal:"What you'll have",real:"What it buys in today's prices",lost:"Power lost to inflation",gain:"Real gain",modules:"modules",all:"All lessons",xpGot:"+{x} XP",srcL:"Source"},
+  nominal:"What you'll have",real:"What it buys in today's prices",lost:"Power lost to inflation",gain:"Real gain",modules:"modules",all:"All lessons",xpGot:"+{x} XP",srcL:"Source",
+  reelStrip:"From the reel? Here's the full lesson",reelStripP:"Slides, a hands-on tool and a quick quiz.",dismiss:"Dismiss",
+  weekK:"Lesson of the week",weekGo:"Start lesson",weekDone:"Review lesson",upNext:"Up next",allDoneH:"You've finished every live lesson",allDoneP:"New lessons drop with the reels. Head home to see your progress.",follow:"Follow @finai.uz",followP:"New lessons arrive with each reel."},
  uz:{learn:"O'rganish",games:"O'yinlar",tracks:"Yo'nalishlar",home:"Bosh sahifa",lessons:"dars",lesson:"dars",min:"daq",soon:"Tez kunda",done:"Tugadi",start:"Boshlash",cont:"Davom etish",
   heroK:"FinAI Learn · Bepul · Ro'yxatdan o'tmasdan",heroH:"Moliya, data va AI: <em>har kuni bir dars</em>.",heroP:"Slaydlar, amaliy vositalar va testlardan iborat qisqa vizual darslar. FinAI reelslari asosida, kelajak CFO va data mutaxassislari uchun.",
   startFirst:"Birinchi darsni boshlash",browse:"Yo'nalishlarni ko'rish",xp:"XP",streak:"Kunlik seriya",completed:"Tugatilgan",
@@ -24,7 +26,9 @@ var S={
   complete:"Darsni tugatdim",completedL:"Dars tugatildi",nextLesson:"Keyingi dars →",keyIdeas:"Asosiy g'oyalar",sources:"Manbalar",
   noSlides:"Bu dars slaydlari tayyorlanmoqda.",soonL:"Bu dars tayyorlanmoqda. Chiqqanini bilish uchun @finai.uz ga obuna bo'ling.",trackProg:"dars tugatildi",
   calcH:"Pulingiz va inflyatsiya",calcP:"Jamg'armangiz aslida qancha turishini ko'rish uchun slayderlarni suring.",amount:"Jamg'arma (so'm)",years:"Yillar",infl:"Yillik inflyatsiya",rate:"Yillik foiz daromadi",
-  nominal:"Qo'lingizda bo'ladi",real:"Bugungi narxlarda qiymati",lost:"Inflyatsiyaga yo'qotilgan",gain:"Real foyda",modules:"modul",all:"Barcha darslar",xpGot:"+{x} XP",srcL:"Manba"}
+  nominal:"Qo'lingizda bo'ladi",real:"Bugungi narxlarda qiymati",lost:"Inflyatsiyaga yo'qotilgan",gain:"Real foyda",modules:"modul",all:"Barcha darslar",xpGot:"+{x} XP",srcL:"Manba",
+  reelStrip:"Reelsdan keldingizmi? Mana to'liq dars",reelStripP:"Slaydlar, amaliy vosita va qisqa test.",dismiss:"Yopish",
+  weekK:"Hafta darsi",weekGo:"Darsni boshlash",weekDone:"Darsni takrorlash",upNext:"Keyingisi",allDoneH:"Barcha mavjud darslarni tugatdingiz",allDoneP:"Yangi darslar reelslar bilan chiqadi. Natijangizni ko'rish uchun bosh sahifaga qayting.",follow:"@finai.uz ga obuna bo'lish",followP:"Har bir reel bilan yangi dars chiqadi."}
 };
 var lang="uz";try{var s=localStorage.getItem(LK);if(s==="uz"||s==="en")lang=s}catch(e){}
 function T(x){if(x==null)return"";if(typeof x==="string")return x;return x[lang]||x.en||""}
@@ -49,6 +53,10 @@ function toast(msg){var el=document.querySelector(".toast");if(!el){el=document.
 function lcard(l,p){var tr=track(l.track),live=l.status==="live",d=p.done[l.id];
  var f=[];if(live){if(l.slides||l.deck)f.push("▤ "+t("steps").slides);if(l.tool)f.push("◐ "+t("steps").try);if(l.quiz)f.push("✓ "+t("steps").quiz+" · "+l.quiz.length)}
  return '<a class="lcard'+(live?"":" locked")+'" href="'+(live?"lesson.html?id="+l.id:"lesson.html?id="+l.id)+'"><div class="thumb" style="background:'+tr.color+'">'+tr.icon+'</div><div><span class="pill '+(d?"done":live?"":"soon")+'">'+(d?"✓ "+t("done"):live?T(tr.name):t("soon"))+'</span><h3>'+T(l.title)+'</h3><p>'+T(l.desc)+' · '+l.mins+' '+t("min")+'</p><div class="fmt">'+f.map(function(x){return"<span>"+x+"</span>"}).join("")+'</div></div></a>'}
+function live(){return lessons().filter(function(l){return l.status==="live"})}
+function featured(){var f=lesson(window.FINAI_FEATURED);return f&&f.status==="live"?f:live()[0]}
+function nextFor(L,p){var c=live().filter(function(x){return x.id!==L.id&&!p.done[x.id]});return c.filter(function(x){return x.track===L.track})[0]||c[0]||null}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 document.documentElement.lang=lang;
-window.FL={T:T,t:t,P:P,save:save,touch:touch,lessons:lessons,tracks:tracks,track:track,lesson:lesson,trackProg:trackProg,header:header,footer:footer,ring:ring,fmt:fmt,toast:toast,lcard:lcard,lang:function(){return lang}};
+window.FL={featured:featured,nextFor:nextFor,live:live,esc:esc,T:T,t:t,P:P,save:save,touch:touch,lessons:lessons,tracks:tracks,track:track,lesson:lesson,trackProg:trackProg,header:header,footer:footer,ring:ring,fmt:fmt,toast:toast,lcard:lcard,lang:function(){return lang}};
 })();

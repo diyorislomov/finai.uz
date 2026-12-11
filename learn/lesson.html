@@ -1,10 +1,16 @@
 <!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1E3324">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,700;1,700&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="learn.css"><link rel="icon" href="../games/finai-logo.jpg">
-<title>FinAI Learn: lesson</title></head><body class="player"><div class="shell"><div class="ptop" id="ptop"></div><div class="steps" id="steps"></div><main class="stage" id="stage"></main><footer id="foot"></footer></div>
+<title>FinAI Learn: lesson</title></head><body class="player"><div class="shell"><div class="ptop" id="ptop"></div><div class="steps" id="steps"></div><div id="strip"></div><main class="stage" id="stage"></main><footer id="foot"></footer></div>
 <script src="catalog.js"></script><script src="learn.js"></script><script src="tools.js"></script>
 <script>
 var F=FL,id=new URLSearchParams(location.search).get("id"),L=F.lesson(id)||F.lessons()[0],tr=F.track(L.track);
 var step=null,slide=0,qi=0,qs=[],picked=null,seen={};
+var fromReel=new URLSearchParams(location.search).get("from")==="reel";
+if(fromReel){var p0=F.P();if(!p0.src){p0.src="reel";F.save(p0)}}
+function drawStrip(){var el=document.getElementById("strip"),off=false;try{off=sessionStorage.getItem("finai-learn-strip-"+L.id)==="1"}catch(e){}
+ if(!fromReel||off||L.status!=="live"){el.innerHTML="";return}
+ el.innerHTML='<div class="strip" role="note"><span class="ic">▶</span><div><b>'+F.t("reelStrip")+'</b><small>'+F.t("reelStripP")+'</small></div><button class="x" aria-label="'+F.t("dismiss")+'">×</button></div>';
+ el.querySelector(".x").onclick=function(){try{sessionStorage.setItem("finai-learn-strip-"+L.id,"1")}catch(e){}el.innerHTML=""}}
 function steps(){var s=[];if(L.status!=="live")return s;if(L.reel)s.push("watch");if(L.slides||L.deck)s.push("slides");if(L.tool)s.push("try");if(L.quiz)s.push("quiz");s.push("recap");return s}
 function drawTop(){var p=F.P();document.getElementById("ptop").innerHTML='<a class="back" href="track.html?t='+tr.id+'" aria-label="'+F.t("back")+'">←</a><div class="ttl"><small>'+tr.icon+' '+L.mins+' '+F.t("min")+(L.xp?' · '+L.xp+' XP':'')+'</small><b>'+F.T(L.title)+'</b></div><span class="xp">⚡ '+p.xp+'</span>';
  document.querySelectorAll("#ptop [data-l]").forEach(function(b){b.onclick=function(){try{localStorage.setItem("finai-games-language-v1",b.getAttribute("data-l"))}catch(e){}location.reload()}});
@@ -12,7 +18,7 @@ function drawTop(){var p=F.P();document.getElementById("ptop").innerHTML='<a cla
  document.querySelectorAll("#steps button").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-s"))}})}
 function nav(){var S=steps(),i=S.indexOf(step);return '<div class="pnav">'+(i>0?'<button class="btn ghost" onclick="go(\''+S[i-1]+'\')">← '+F.t("prev")+'</button>':'<span></span>')+(i<S.length-1?'<button class="btn ink" onclick="go(\''+S[i+1]+'\')">'+F.t("next")+' →</button>':'')+'</div>'}
 function go(k){document.body.classList.remove("fsm");seen[step]=true;step=k;var p=F.P();p.last=L.id;F.save(p);render();window.scrollTo({top:0,behavior:"smooth"})}
-function render(){drawTop();var el=document.getElementById("stage"),h="";
+function render(){drawTop();drawStrip();var el=document.getElementById("stage"),h="";
  if(L.status!=="live"){el.innerHTML='<span class="pill soon">'+F.t("soon")+'</span><h2 style="margin-top:12px">'+F.T(L.title)+'</h2><p class="lead">'+F.T(L.desc)+'</p><div class="empty">⏳<br>'+F.t("soonL")+'</div><div class="pnav"><a class="btn ghost" href="track.html?t='+tr.id+'">← '+F.t("all")+'</a></div>';return}
  if(step==="watch"){h='<div class="reel">'+(/\.mp4/.test(L.reel)?'<video src="'+L.reel+'" controls playsinline></video>':'<iframe src="'+L.reel+'" allowfullscreen></iframe>')+'</div>'+nav()}
  if(step==="slides"){if(L.deck){h='<div class="deck media169"><div class="slide media on"><iframe src="'+L.deck+'" allowfullscreen></iframe></div></div>'+nav()}else{var sl=L.slides;
@@ -23,9 +29,12 @@ function render(){drawTop();var el=document.getElementById("stage"),h="";
  if(step==="try"){var TL=(window.FINAI_TOOLS||{})[L.tool];h=(TL?TL.html(F):'<div class="empty">'+F.t("noSlides")+'</div>')+nav()}
  if(step==="quiz"){var Q=L.quiz;if(qi>=Q.length){var sc=qs.filter(Boolean).length;h='<div class="result"><span class="pill gold">'+F.t("score")+'</span><div class="score">'+sc+'/'+Q.length+'</div><p class="lead">'+(sc===Q.length?"🏆":"💡")+'</p><button class="btn ghost" id="rq">'+F.t("retry")+'</button></div>'+nav()}
   else{var q=Q[qi];h='<div class="qbar">'+Q.map(function(_,i){return '<i class="'+(i<qi?(qs[i]?"ok":"no"):i===qi?"cur":"")+'"></i>'}).join("")+'</div><p class="q">'+F.T(q.q)+'</p><div class="opts">'+q.o.map(function(o,i){var c="";if(picked!==null){if(i===q.a)c="right";else if(i===picked)c="wrong"}return '<button class="opt '+c+'" data-o="'+i+'"'+(picked!==null?" disabled":"")+'>'+String.fromCharCode(65+i)+'. '+F.T(o)+'</button>'}).join("")+'</div><div class="why'+(picked!==null?" on":"")+'">'+(picked===q.a?"✅ ":"❌ ")+F.T(q.why)+'</div>'+(picked!==null?'<div class="pnav"><span></span><button class="btn ink" id="nq">'+(qi<Q.length-1?F.t("nextQ"):F.t("seeScore"))+' →</button></div>':'')}}
- if(step==="recap"){var p=F.P(),dn=p.done[L.id];var nxt=F.lessons().filter(function(x){return x.status==="live"&&!p.done[x.id]&&x.id!==L.id})[0];
+ if(step==="recap"){var p=F.P(),dn=p.done[L.id];var nxt=F.nextFor(L,p),nt=nxt&&F.track(nxt.track);
   h='<span class="pill">'+tr.icon+' '+F.t("steps").recap+'</span><h2 style="margin-top:12px">'+F.t("keyIdeas")+'</h2><ul class="recap">'+(L.recap||[]).map(function(x){return"<li>"+F.T(x)+"</li>"}).join("")+'</ul>'+(L.sources?'<p class="lead" style="font-size:13px"><b>'+F.t("sources")+':</b> '+L.sources+'</p>':'')+
-   '<div class="pnav">'+(dn?'<span class="done-badge">✓ '+F.t("completedL")+'</span>':'<button class="btn gold" id="cm">'+F.t("complete")+' · +'+(L.xp||0)+' XP</button>')+(nxt?'<a class="btn ink" href="lesson.html?id='+nxt.id+'">'+F.t("nextLesson")+'</a>':'<a class="btn ink" href="./">'+F.t("home")+'</a>')+'</div>'}
+   '<div class="pnav">'+(dn?'<span class="done-badge">✓ '+F.t("completedL")+'</span>':'<button class="btn gold" id="cm">'+F.t("complete")+' · +'+(L.xp||0)+' XP</button>')+'</div>'+
+   (nxt?'<a class="nextcard" href="lesson.html?id='+nxt.id+'"><div class="thumb" style="background:'+nt.color+'">'+nt.icon+'</div><div class="nb"><small>'+F.t("upNext")+' · '+F.T(nt.name)+'</small><b>'+F.T(nxt.title)+'</b><span>'+nxt.mins+' '+F.t("min")+(nxt.xp?' · '+nxt.xp+' XP':'')+'</span></div><span class="go" aria-hidden="true">→</span></a>'
+   :'<a class="nextcard" href="./"><div class="thumb" style="background:#C9A24A">🏁</div><div class="nb"><small>'+F.t("home")+'</small><b>'+F.t("allDoneH")+'</b><span>'+F.t("allDoneP")+'</span></div><span class="go" aria-hidden="true">→</span></a>')+
+   '<div class="follow"><p>'+F.t("followP")+'</p><a class="btn ghost" href="https://www.instagram.com/finai.uz" target="_blank" rel="noopener">'+F.t("follow")+' ↗</a></div>'}
  el.innerHTML=h;wire()}
 function wire(){var S=steps();
  if(step==="slides"&&!L.deck){var n=L.slides.length,dk=document.getElementById("deck");var mv=function(d){slide=Math.max(0,Math.min(n-1,slide+d));render()};if(document.body.classList.contains("fsm"))dk.classList.add("fs");

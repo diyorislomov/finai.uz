@@ -7,6 +7,7 @@
    Whole deck from Google Slides / Canva / PDF: deck:"https://...embed-url" (shown full size).
    tool: id of an interactive registered in tools.js (window.FINAI_TOOLS, e.g. "inflation"), or leave out.
    quiz: [{q, o:[options], a:index of right option, why}] */
+window.FINAI_FEATURED="inflation-100k"; /* Lesson of the week: id of a live lesson (falls back to the first live lesson) */
 window.FINAI_TRACKS=[
  {id:"finance",icon:"💰",color:"#1E3324",bg:"#e6eee3",name:{en:"Finance & Accounting",uz:"Moliya va buxgalteriya"},desc:{en:"Money, markets, ACCA-level accounting, explained with real Uzbek numbers.",uz:"Pul, bozorlar va ACCA darajasidagi buxgalteriya: O'zbekistonning real raqamlari bilan."},
   modules:[{id:"money",name:{en:"How money works",uz:"Pul qanday ishlaydi"}},{id:"acc",name:{en:"Accounting foundations",uz:"Buxgalteriya asoslari"}},{id:"invest",name:{en:"Investing basics",uz:"Investitsiya asoslari"}}]},
