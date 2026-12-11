@@ -404,6 +404,7 @@ a { color: var(--brand); font-weight: 600; }
     h.unshift({ date: new Date().toISOString(), score: state.score, lang: state.roundLang, bestStreak: state.bestStreak, misses: misses });
     saveHistory(h);
     state.saved = true;
+    if (window.FA) FA.ev("game_finish/spot-the-scam");
   }
   function updateSoundButton() {
     var b = document.getElementById("sound-toggle");
@@ -468,6 +469,7 @@ a { color: var(--brand); font-weight: 600; }
     document.getElementById("go").onclick = function () {
       historyOpen = false; playTone("start");
       state = { deck: makeDeck(), i: 0, score: 0, answered: false, streak: 0, bestStreak: 0, missed: [], roundLang: lang, saved: false };
+      if (window.FA) FA.ev("game_start/spot-the-scam");
       render();
     };
     document.getElementById("history-open").onclick = function () { historyOpen = true; render(); };
@@ -589,4 +591,4 @@ a { color: var(--brand); font-weight: 600; }
 })();
 </script>
 
-<script src="../learn/config.js"></script><script src="../learn/analytics.js"></script><script>if(window.FA)FA.ev("game_play/spot-the-scam",document.title)</script></body></html>
+<script src="../learn/config.js"></script><script src="../learn/analytics.js"></script><script>if(window.FA)FA.ev("game_view/spot-the-scam",document.title)</script></body></html>
