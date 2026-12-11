@@ -123,7 +123,7 @@ function p(v){var r=Math.round(v*10)/10,s=(r>0?"+":"")+r+"%";return F.lang()=="u
 function draw(){var d=D[q("#sv-set").value],sh=q("#sv-show").checked,all=d.s.concat(d.x),m=0,h="",i,v,f,w;
  for(i=0;i<all.length;i++)m=Math.max(m,Math.abs(all[i]));
  for(i=0;i<all.length;i++){v=all[i];f=i>=d.s.length;w=Math.max(2,Math.round(Math.abs(v)/m*100));
-  h+='<div style="display:flex;align-items:center;gap:8px;font-size:13px'+(f&&!sh?';opacity:.15':'')+'"><span style="width:62px;flex:none">'+(f?(f&&!sh?'?':'✕ '):'✓ ')+(i+1)+'</span><span style="flex:1;background:#eee;border-radius:6px;height:14px"><span style="display:block;height:14px;border-radius:6px;width:'+(f&&!sh?100:w)+'%;background:'+(f&&!sh?'#ccc':(v<0?'#c0392b':'#4f7359'))+'"></span></span><span style="width:56px;text-align:right">'+(f&&!sh?'—':p(v))+'</span></div>'}
+  h+='<div style="display:flex;align-items:center;gap:8px;font-size:13px'+(f&&!sh?';color:#55665b':'')+'"><span style="width:62px;flex:none">'+(f?(f&&!sh?'?':'✕ '):'✓ ')+(i+1)+'</span><span style="flex:1;background:#eee;border-radius:6px;height:14px'+(f&&!sh?';opacity:.25':'')+'"><span style="display:block;height:14px;border-radius:6px;width:'+(f&&!sh?100:w)+'%;background:'+(f&&!sh?'#ccc':(v<0?'#c0392b':'#4f7359'))+'"></span></span><span style="width:56px;text-align:right">'+(f&&!sh?'—':p(v))+'</span></div>'}
  q(".sv-bars").innerHTML=h;
  var a=avg(d.s),b=avg(all),g=a-b;
  q(".sv-a").innerHTML=p(a);q(".sv-b").innerHTML=sh?p(b):T2({en:"hidden",uz:"yashirin"});
@@ -144,7 +144,7 @@ var FL=(function(){for(var i=0;i<D.length;i++)if(D[i][2]===null)return true;retu
 function num(v){return v===null?"NaN":(FL?v+".0":""+v)}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function tbl(head,body,foot){var h='<table style="border-collapse:collapse;font:13px/1.4 ui-monospace,Menlo,monospace;white-space:nowrap"><tr>';
-for(var i=0;i<head.length;i++)h+='<th style="padding:3px 10px;text-align:'+(i?'right':'left')+';border-bottom:1px solid #ccc">'+esc(head[i])+'</th>';h+='</tr>';
+for(var i=0;i<head.length;i++)h+='<th style="padding:3px 10px;text-align:'+(i?'right':'left')+';border-bottom:1px solid #ccc">'+(head[i]?esc(head[i]):'<span class="sr-only">index</span>')+'</th>';h+='</tr>';
 for(var r=0;r<body.length;r++){h+='<tr>';for(var c=0;c<body[r].length;c++){var v=body[r][c];h+='<td style="padding:3px 10px;text-align:'+(c?'right':'left')+(c?'':';font-weight:700')+(v==="NaN"?';color:#b3261e':'')+'">'+esc(v)+'</td>'}h+='</tr>'}
 return h+'</table>'+(foot?'<div style="font:13px ui-monospace,Menlo,monospace;margin-top:4px">'+esc(foot)+'</div>':'')}
 function df(r){var b=[];for(var i=0;i<r.length;i++)b.push([r[i].i,r[i].m,r[i].c,num(r[i].a)]);return tbl(["","month","category","amount"],b)}

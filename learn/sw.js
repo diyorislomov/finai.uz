@@ -1,6 +1,6 @@
 /* FinAI Learn service worker.
    Bump VERSION whenever you deploy changed files, so phones pick up the new shell. */
-var VERSION="finai-learn-v1";
+var VERSION="finai-learn-v2";
 var SHELL_CACHE=VERSION+"-shell",RUNTIME_CACHE=VERSION+"-runtime",FONT_CACHE="finai-learn-fonts";
 var SHELL=["./","index.html","track.html","lesson.html","learn.css","learn.js","catalog.js","tools.js","config.js","analytics.js","manifest.webmanifest",
  "../games/finai-logo.jpg","icons/icon-192.png","icons/icon-512.png","icons/icon-maskable-512.png","icons/apple-touch-icon.png"];
