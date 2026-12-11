@@ -568,6 +568,7 @@ a { color: var(--brand); font-weight: 600; }
     document.getElementById("ag").onclick = function () {
       historyOpen = false; playTone("start");
       state = { deck: makeDeck(), i: 0, score: 0, answered: false, streak: 0, bestStreak: 0, missed: [], roundLang: lang, saved: false };
+      if (window.FA) FA.ev("game_start/spot-the-scam");
       render(); window.scrollTo(0, 0);
     };
     document.getElementById("cp").onclick = function () {
