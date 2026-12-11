@@ -6,7 +6,7 @@ var S={
   startFirst:"Start the first lesson",browse:"Browse tracks",xp:"XP",streak:"Day streak",completed:"Completed",
   contK:"Continue where you left off",tracksH:"Pick a <em>track</em>",tracksP:"Three paths, one brand of thinking.",newH:"Newest <em>lessons</em>",newP:"Fresh from the reels.",
   gamesH:"Want a quick break?",gamesP:"Play Spot the Scam, Budget Battle or AI or Not? in 2 minutes.",play:"Play games →",
-  footer:"FINAI.UZ · Finance, data science and AI made simple.",privacy:"Progress is saved only in this browser. No account, no tracking.",
+  footer:"FINAI.UZ · Finance, data science and AI made simple.",privacy:"Progress is saved only in this browser. No account, no tracking.",privacyA:"No account. Anonymous, cookie-free stats only.",
   steps:{watch:"Watch",slides:"Slides",try:"Try it",quiz:"Quiz",recap:"Recap"},back:"Back",next:"Next",prev:"Previous",
   fs:"Full screen",check:"Check",nextQ:"Next question",seeScore:"See score",score:"Your score",retry:"Try again",
   complete:"Mark lesson complete",completedL:"Lesson complete",nextLesson:"Next lesson →",keyIdeas:"Key ideas",sources:"Sources",
@@ -25,7 +25,7 @@ var S={
   startFirst:"Birinchi darsni boshlash",browse:"Yo'nalishlarni ko'rish",xp:"XP",streak:"Kunlik seriya",completed:"Tugatilgan",
   contK:"To'xtagan joyingizdan davom eting",tracksH:"<em>Yo'nalish</em> tanlang",tracksP:"Uch yo'l, bitta fikrlash uslubi.",newH:"Eng yangi <em>darslar</em>",newP:"Reelslardan yangi.",
   gamesH:"Qisqa tanaffus kerakmi?",gamesP:"Firibgarlikni top, Budget Battle yoki AI or Not? ni 2 daqiqada o'ynang.",play:"O'yinlar →",
-  footer:"FINAI.UZ · Moliya, data science va AI'ni sodda qilib o'rgan.",privacy:"Natijalar faqat shu brauzerda saqlanadi. Hisob ham, kuzatuv ham yo'q.",
+  footer:"FINAI.UZ · Moliya, data science va AI'ni sodda qilib o'rgan.",privacy:"Natijalar faqat shu brauzerda saqlanadi. Hisob ham, kuzatuv ham yo'q.",privacyA:"Hisob yo'q. Faqat anonim, cookie'siz statistika.",
   steps:{watch:"Ko'rish",slides:"Slaydlar",try:"Sinab ko'r",quiz:"Test",recap:"Xulosa"},back:"Orqaga",next:"Keyingi",prev:"Oldingi",
   fs:"To'liq ekran",check:"Tekshirish",nextQ:"Keyingi savol",seeScore:"Natijani ko'rish",score:"Natijangiz",retry:"Qayta urinish",
   complete:"Darsni tugatdim",completedL:"Dars tugatildi",nextLesson:"Keyingi dars →",keyIdeas:"Asosiy g'oyalar",sources:"Manbalar",
@@ -56,7 +56,7 @@ function trackProg(id,p){var L=lessons().filter(function(l){return l.track===id&
 function header(active){var h=document.getElementById("top");if(!h)return;
  h.innerHTML='<a class="brand" href="./"><img src="../games/finai-logo.jpg" alt=""><span>FINAI.UZ<small>LEARN</small></span></a><nav class="nav"><a href="./" class="'+(active==="learn"?"on":"")+'">'+t("learn")+'</a><a class="hide-m" href="../games/">'+t("games")+'</a><div class="lang" role="group" aria-label="Language"><button data-l="uz" aria-pressed="'+(lang==="uz")+'">UZ</button><button data-l="en" aria-pressed="'+(lang==="en")+'">EN</button></div></nav>';
  h.querySelectorAll("[data-l]").forEach(function(b){b.onclick=function(){lang=b.getAttribute("data-l");try{localStorage.setItem(LK,lang)}catch(e){}document.documentElement.lang=lang;window.dispatchEvent(new Event("langchange"));header(active)}})}
-function footer(){var f=document.getElementById("foot");if(f)f.innerHTML='<span>'+t("footer")+'<br><small>'+t("privacy")+'</small></span><a href="https://www.instagram.com/finai.uz" target="_blank" rel="noopener">Instagram @finai.uz ↗</a>'}
+function footer(){var f=document.getElementById("foot");if(f)f.innerHTML='<span>'+t("footer")+'<br><small>'+t(window.FA&&window.FA.enabled?"privacyA":"privacy")+'</small></span><a href="https://www.instagram.com/finai.uz" target="_blank" rel="noopener">Instagram @finai.uz ↗</a>'}
 function ring(pct,size,col){size=size||54;var r=size/2-5,c=2*Math.PI*r;return '<svg class="ring" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="#e6eee3" stroke-width="6"/><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" stroke="'+(col||"#1E3324")+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+c*(1-pct)+'" transform="rotate(-90 '+size/2+' '+size/2+')"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="JetBrains Mono,monospace" font-weight="800" font-size="'+size*0.24+'" fill="#1E3324">'+Math.round(pct*100)+'%</text></svg>'}
 function fmt(n){return Math.round(n).toLocaleString("en-US")}
 var tq=[],tbusy=false;
