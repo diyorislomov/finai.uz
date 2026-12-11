@@ -2,9 +2,10 @@
    Add a lesson: copy one object in LESSONS, give it a unique id, set status:"live".
    Text can be "plain" or {en:"...", uz:"..."}.
    Slides: {theme:"sage|cream|ink", k:"kicker", h:"Title with <em>accent</em>", p:"text", items:[...], big:"84%"}
+           Optional on text slides: src:"stat.uz, 2026" -> small "Source: ..." footnote at the bottom.
            or {media:"image", src:"slides/my-deck/1.png"} or {media:"embed", src:"https://docs.google.com/presentation/d/.../embed"}
    Whole deck from Google Slides / Canva / PDF: deck:"https://...embed-url" (shown full size).
-   tool: id of a built-in interactive ("inflation"), or leave out.
+   tool: id of an interactive registered in tools.js (window.FINAI_TOOLS, e.g. "inflation"), or leave out.
    quiz: [{q, o:[options], a:index of right option, why}] */
 window.FINAI_TRACKS=[
  {id:"finance",icon:"💰",color:"#1E3324",bg:"#e6eee3",name:{en:"Finance & Accounting",uz:"Moliya va buxgalteriya"},desc:{en:"Money, markets, ACCA-level accounting, explained with real Uzbek numbers.",uz:"Pul, bozorlar va ACCA darajasidagi buxgalteriya: O'zbekistonning real raqamlari bilan."},

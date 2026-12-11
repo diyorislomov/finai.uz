@@ -1,7 +1,7 @@
 <!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1E3324">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,700;1,700&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="learn.css"><link rel="icon" href="../games/finai-logo.jpg">
 <title>FinAI Learn: lesson</title></head><body class="player"><div class="shell"><div class="ptop" id="ptop"></div><div class="steps" id="steps"></div><main class="stage" id="stage"></main><footer id="foot"></footer></div>
-<script src="catalog.js"></script><script src="learn.js"></script>
+<script src="catalog.js"></script><script src="learn.js"></script><script src="tools.js"></script>
 <script>
 var F=FL,id=new URLSearchParams(location.search).get("id"),L=F.lesson(id)||F.lessons()[0],tr=F.track(L.track);
 var step=null,slide=0,qi=0,qs=[],picked=null,seen={};
@@ -18,27 +18,21 @@ function render(){drawTop();var el=document.getElementById("stage"),h="";
  if(step==="slides"){if(L.deck){h='<div class="deck media169"><div class="slide media on"><iframe src="'+L.deck+'" allowfullscreen></iframe></div></div>'+nav()}else{var sl=L.slides;
   h='<div class="deck" id="deck">'+sl.map(function(s,i){var c=s.media?"media":(s.theme||"");var b="";
    if(s.media==="image")b='<img src="'+s.src+'" alt="">';else if(s.media==="embed")b='<iframe src="'+s.src+'" allowfullscreen></iframe>';
-   else{if(s.k)b+='<div class="k">'+F.T(s.k)+'</div>';if(s.big)b+='<div class="big">'+F.T(s.big)+'</div>';if(s.h)b+='<h3>'+F.T(s.h)+'</h3>';if(s.p)b+='<p>'+F.T(s.p)+'</p>';if(s.items)b+='<ul>'+s.items.map(function(x){return"<li>"+F.T(x)+"</li>"}).join("")+'</ul>'}
+   else{if(s.k)b+='<div class="k">'+F.T(s.k)+'</div>';if(s.big)b+='<div class="big">'+F.T(s.big)+'</div>';if(s.h)b+='<h3>'+F.T(s.h)+'</h3>';if(s.p)b+='<p>'+F.T(s.p)+'</p>';if(s.items)b+='<ul>'+s.items.map(function(x){return"<li>"+F.T(x)+"</li>"}).join("")+'</ul>';if(s.src)b+='<div class="src">'+F.t("srcL")+': '+F.T(s.src)+'</div>'}
    return '<div class="slide '+c+(i===slide?" on":"")+'">'+b+'</div>'}).join("")+'</div><div class="dctl"><button id="sp" aria-label="'+F.t("prev")+'">‹</button><span>'+(slide+1)+' / '+sl.length+'</span><button id="sn" aria-label="'+F.t("next")+'">›</button><button id="sf" aria-label="'+F.t("fs")+'">⛶</button></div><div class="dots">'+sl.map(function(_,i){return '<i class="'+(i===slide?"on":"")+'"></i>'}).join("")+'</div>'+nav()}}
- if(step==="try"&&L.tool==="inflation"){h='<h2>'+F.t("calcH")+'</h2><p class="lead">'+F.t("calcP")+'</p><div class="calc">'+
-  rng("amt",F.t("amount"),1e6,1e5,1e8,1e5)+rng("yrs",F.t("years"),5,1,20,1)+rng("inf",F.t("infl"),6.5,0,30,0.5,"%")+rng("rt",F.t("rate"),0,0,30,0.5,"%")+
-  '<div class="shrink"><div class="note" id="nt">100K</div></div><div class="out"><div><small>'+F.t("nominal")+'</small><b id="o1"></b></div><div><small>'+F.t("real")+'</small><b id="o2"></b></div><div class="neg" id="o3w"><small id="o3l"></small><b id="o3"></b></div><div><small>stat.uz · '+(F.lang()==="uz"?"2026-yil oktabr":"Oct 2026")+'</small><b style="font-size:18px">6.5% y/y</b></div></div></div>'+nav()}
+ if(step==="try"){var TL=(window.FINAI_TOOLS||{})[L.tool];h=(TL?TL.html(F):'<div class="empty">'+F.t("noSlides")+'</div>')+nav()}
  if(step==="quiz"){var Q=L.quiz;if(qi>=Q.length){var sc=qs.filter(Boolean).length;h='<div class="result"><span class="pill gold">'+F.t("score")+'</span><div class="score">'+sc+'/'+Q.length+'</div><p class="lead">'+(sc===Q.length?"🏆":"💡")+'</p><button class="btn ghost" id="rq">'+F.t("retry")+'</button></div>'+nav()}
   else{var q=Q[qi];h='<div class="qbar">'+Q.map(function(_,i){return '<i class="'+(i<qi?(qs[i]?"ok":"no"):i===qi?"cur":"")+'"></i>'}).join("")+'</div><p class="q">'+F.T(q.q)+'</p><div class="opts">'+q.o.map(function(o,i){var c="";if(picked!==null){if(i===q.a)c="right";else if(i===picked)c="wrong"}return '<button class="opt '+c+'" data-o="'+i+'"'+(picked!==null?" disabled":"")+'>'+String.fromCharCode(65+i)+'. '+F.T(o)+'</button>'}).join("")+'</div><div class="why'+(picked!==null?" on":"")+'">'+(picked===q.a?"✅ ":"❌ ")+F.T(q.why)+'</div>'+(picked!==null?'<div class="pnav"><span></span><button class="btn ink" id="nq">'+(qi<Q.length-1?F.t("nextQ"):F.t("seeScore"))+' →</button></div>':'')}}
  if(step==="recap"){var p=F.P(),dn=p.done[L.id];var nxt=F.lessons().filter(function(x){return x.status==="live"&&!p.done[x.id]&&x.id!==L.id})[0];
   h='<span class="pill">'+tr.icon+' '+F.t("steps").recap+'</span><h2 style="margin-top:12px">'+F.t("keyIdeas")+'</h2><ul class="recap">'+(L.recap||[]).map(function(x){return"<li>"+F.T(x)+"</li>"}).join("")+'</ul>'+(L.sources?'<p class="lead" style="font-size:13px"><b>'+F.t("sources")+':</b> '+L.sources+'</p>':'')+
    '<div class="pnav">'+(dn?'<span class="done-badge">✓ '+F.t("completedL")+'</span>':'<button class="btn gold" id="cm">'+F.t("complete")+' · +'+(L.xp||0)+' XP</button>')+(nxt?'<a class="btn ink" href="lesson.html?id='+nxt.id+'">'+F.t("nextLesson")+'</a>':'<a class="btn ink" href="./">'+F.t("home")+'</a>')+'</div>'}
  el.innerHTML=h;wire()}
-function rng(id,lab,v,mn,mx,st,suf){return '<div><label for="'+id+'">'+lab+' · <span class="val" id="'+id+'v"></span></label><input type="range" id="'+id+'" min="'+mn+'" max="'+mx+'" step="'+st+'" value="'+v+'" data-suf="'+(suf||"")+'"></div>'}
-function calc(){var a=+amt.value,y=+yrs.value,i=+inf.value/100,r=+rt.value/100;["amt","yrs","inf","rt"].forEach(function(k){var e=document.getElementById(k);document.getElementById(k+"v").textContent=(k==="amt"?F.fmt(e.value):e.value)+(e.dataset.suf||"")});
- var nom=a*Math.pow(1+r,y),real=nom/Math.pow(1+i,y),d=real-a;o1.textContent=F.fmt(nom);o2.textContent=F.fmt(real);o3l.textContent=d<0?F.t("lost"):F.t("gain");o3.textContent=(d<0?"−":"+")+F.fmt(Math.abs(d));o3w.className=d<0?"neg":"";
- var s=Math.max(0.25,Math.min(1.4,real/a));nt.style.transform="scale("+s+")";nt.textContent=F.fmt(real/1000)+"K"}
 function wire(){var S=steps();
  if(step==="slides"&&!L.deck){var n=L.slides.length,dk=document.getElementById("deck");var mv=function(d){slide=Math.max(0,Math.min(n-1,slide+d));render()};if(document.body.classList.contains("fsm"))dk.classList.add("fs");
   sp.onclick=function(){mv(-1)};sn.onclick=function(){if(slide===n-1){go(S[S.indexOf("slides")+1])}else mv(1)};sf.onclick=function(){document.body.classList.toggle("fsm");dk.classList.toggle("fs")};
   document.onkeydown=function(e){if(step!=="slides")return;if(e.key==="ArrowRight")mv(1);if(e.key==="ArrowLeft")mv(-1);if(e.key==="Escape"){document.body.classList.remove("fsm");document.getElementById("deck").classList.remove("fs")}};
   var x0=null;dk.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});dk.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)mv(dx<0?1:-1);x0=null})}
- if(step==="try"&&L.tool==="inflation"){["amt","yrs","inf","rt"].forEach(function(k){document.getElementById(k).oninput=calc});calc()}
+ if(step==="try"){var TL=(window.FINAI_TOOLS||{})[L.tool];if(TL&&TL.init)TL.init(F,document.getElementById("stage"))}
  if(step==="quiz"){document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){picked=+b.getAttribute("data-o");qs[qi]=picked===L.quiz[qi].a;render()}});
   var nq=document.getElementById("nq");if(nq)nq.onclick=function(){qi++;picked=null;if(qi>=L.quiz.length){var p=F.P(),sc=qs.filter(Boolean).length;p.quiz[L.id]=Math.max(p.quiz[L.id]||0,sc);F.save(p);seen.quiz=true}render()};
   var rq=document.getElementById("rq");if(rq)rq.onclick=function(){qi=0;qs=[];picked=null;render()}}

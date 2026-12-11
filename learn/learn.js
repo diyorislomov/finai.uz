@@ -12,7 +12,7 @@ var S={
   complete:"Mark lesson complete",completedL:"Lesson complete",nextLesson:"Next lesson →",keyIdeas:"Key ideas",sources:"Sources",
   noSlides:"Slides for this lesson are on the way.",soonL:"This lesson is being prepared. Follow @finai.uz to hear when it drops.",trackProg:"of lessons done",
   calcH:"Your money vs inflation",calcP:"Move the sliders to see what your savings are really worth.",amount:"Amount saved (so'm)",years:"Years",infl:"Inflation a year",rate:"Interest you earn a year",
-  nominal:"What you'll have",real:"What it buys in today's prices",lost:"Power lost to inflation",gain:"Real gain",modules:"modules",all:"All lessons",xpGot:"+{x} XP"},
+  nominal:"What you'll have",real:"What it buys in today's prices",lost:"Power lost to inflation",gain:"Real gain",modules:"modules",all:"All lessons",xpGot:"+{x} XP",srcL:"Source"},
  uz:{learn:"O'rganish",games:"O'yinlar",tracks:"Yo'nalishlar",home:"Bosh sahifa",lessons:"dars",lesson:"dars",min:"daq",soon:"Tez kunda",done:"Tugadi",start:"Boshlash",cont:"Davom etish",
   heroK:"FinAI Learn · Bepul · Ro'yxatdan o'tmasdan",heroH:"Moliya, data va AI: <em>har kuni bir dars</em>.",heroP:"Slaydlar, amaliy vositalar va testlardan iborat qisqa vizual darslar. FinAI reelslari asosida, kelajak CFO va data mutaxassislari uchun.",
   startFirst:"Birinchi darsni boshlash",browse:"Yo'nalishlarni ko'rish",xp:"XP",streak:"Kunlik seriya",completed:"Tugatilgan",
@@ -24,7 +24,7 @@ var S={
   complete:"Darsni tugatdim",completedL:"Dars tugatildi",nextLesson:"Keyingi dars →",keyIdeas:"Asosiy g'oyalar",sources:"Manbalar",
   noSlides:"Bu dars slaydlari tayyorlanmoqda.",soonL:"Bu dars tayyorlanmoqda. Chiqqanini bilish uchun @finai.uz ga obuna bo'ling.",trackProg:"dars tugatildi",
   calcH:"Pulingiz va inflyatsiya",calcP:"Jamg'armangiz aslida qancha turishini ko'rish uchun slayderlarni suring.",amount:"Jamg'arma (so'm)",years:"Yillar",infl:"Yillik inflyatsiya",rate:"Yillik foiz daromadi",
-  nominal:"Qo'lingizda bo'ladi",real:"Bugungi narxlarda qiymati",lost:"Inflyatsiyaga yo'qotilgan",gain:"Real foyda",modules:"modul",all:"Barcha darslar",xpGot:"+{x} XP"}
+  nominal:"Qo'lingizda bo'ladi",real:"Bugungi narxlarda qiymati",lost:"Inflyatsiyaga yo'qotilgan",gain:"Real foyda",modules:"modul",all:"Barcha darslar",xpGot:"+{x} XP",srcL:"Manba"}
 };
 var lang="uz";try{var s=localStorage.getItem(LK);if(s==="uz"||s==="en")lang=s}catch(e){}
 function T(x){if(x==null)return"";if(typeof x==="string")return x;return x[lang]||x.en||""}

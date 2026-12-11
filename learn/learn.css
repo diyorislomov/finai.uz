@@ -142,3 +142,5 @@ body.player{background:#EFE9DB}
 @media(max-width:760px){.deck{aspect-ratio:4/5}.deck.media169{aspect-ratio:16/9}.slide{padding:12% 9%}.slide h3{font-size:30px}.slide p,.slide ul{font-size:17px;max-width:100%}.slide .big{font-size:64px}.slide .k{font-size:11px}}
 .dctl{display:flex;justify-content:center;align-items:center;gap:10px}
 body.fsm .dctl{position:fixed;left:0;right:0;bottom:18px;z-index:101}body.fsm .dots{display:none}body.fsm{overflow:hidden}
+.slide .src{position:absolute;left:7%;right:7%;bottom:6%;font-size:clamp(9px,1.1vw,12px);opacity:.7;font-weight:600;line-height:1.3}
+@media(max-width:760px){.slide .src{font-size:11px;bottom:5%}}
