@@ -123,5 +123,6 @@ function shareResult(o){return resultCanvas(o).then(function(cv){return new Prom
  var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="finai-result.png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast(t("shareSaved"))})}
 function download(name,text,type){var u=URL.createObjectURL(new Blob([text],{type:type})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
 document.documentElement.lang=lang;
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 window.FL={featured:featured,BADGES:BADGES,checkBadges:checkBadges,badgesRow:badgesRow,exportCode:exportCode,parseBackup:parseBackup,validP:validP,resultCanvas:resultCanvas,shareResult:shareResult,download:download,nextFor:nextFor,live:live,esc:esc,T:T,t:t,P:P,save:save,touch:touch,lessons:lessons,tracks:tracks,track:track,lesson:lesson,trackProg:trackProg,header:header,footer:footer,ring:ring,fmt:fmt,toast:toast,lcard:lcard,lang:function(){return lang}};
 })();

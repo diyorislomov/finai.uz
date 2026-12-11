@@ -1,0 +1,18 @@
+{
+  "name": "FinAI Learn",
+  "short_name": "FinAI",
+  "description": "Free visual lessons on finance, data science and AI. Uzbek and English.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "uz",
+  "theme_color": "#1E3324",
+  "background_color": "#F4EFE3",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
