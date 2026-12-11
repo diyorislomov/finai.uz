@@ -18,7 +18,17 @@ function render(){var F=FL,p=F.P(),L=F.lessons(),live=L.filter(function(l){retur
  F.tracks().forEach(function(tr){var g=F.trackProg(tr.id,p);h+='<a class="track" href="track.html?t='+tr.id+'"><div class="ic" style="background:'+tr.bg+'">'+tr.icon+'</div><h3>'+F.T(tr.name)+'</h3><p>'+F.T(tr.desc)+'</p><div class="bar"><i style="width:'+(g.live?g.done/g.live*100:0)+'%;background:'+tr.color+'"></i></div><div class="meta"><span>'+g.total+' '+F.t("lessons")+' · '+tr.modules.length+' '+F.t("modules")+'</span><span>'+g.done+'/'+g.live+' ✓</span></div></a>'});
  h+='</section><div class="sec"><div><h2>'+F.t("newH")+'</h2><p>'+F.t("newP")+'</p></div></div><section class="grid2">';
  live.slice(0,4).forEach(function(l){h+=F.lcard(l,p)});L.filter(function(l){return l.status!=="live"}).slice(0,1).forEach(function(l){h+=F.lcard(l,p)});
+ h+='</section><div class="sec"><div><h2>'+F.t("badgesH")+'</h2></div></div>'+F.badgesRow(p);
+ h+='<section class="prog" aria-labelledby="progH"><h3 id="progH">'+F.t("progH")+'</h3><p>'+F.t("progP")+'</p><div class="row"><button class="btn ink" id="exB" aria-expanded="'+(pane==="ex")+'">⇩ '+F.t("exportB")+'</button><button class="btn ghost" id="imB" aria-expanded="'+(pane==="im")+'">⇧ '+F.t("importB")+'</button></div>';
+ if(pane==="ex")h+='<div class="pane"><label for="exC">'+F.t("codeL")+'</label><textarea id="exC" readonly rows="3">'+F.exportCode()+'</textarea><div class="row"><button class="btn gold" id="cpB">'+F.t("copy")+'</button><button class="btn ghost" id="dlB">'+F.t("dlJson")+'</button></div></div>';
+ if(pane==="im")h+='<div class="pane"><label for="imC">'+F.t("pasteL")+'</label><textarea id="imC" rows="3" spellcheck="false"></textarea><div class="row"><label class="btn ghost file">'+F.t("chooseFile")+'<input type="file" id="imF" accept=".json,application/json"></label><button class="btn gold" id="rsB">'+F.t("restore")+'</button></div></div>';
  h+='</section><a class="games" href="../games/"><div><h3>'+F.t("gamesH")+'</h3><p>'+F.t("gamesP")+'</p></div><span class="btn gold">'+F.t("play")+'</span></a>';
- document.getElementById("app").innerHTML=h;F.header("learn");F.footer();}
+ document.getElementById("app").innerHTML=h;F.header("learn");F.footer();wireProg();}
+var pane="";function $(x){return document.getElementById(x)}
+function wireProg(){var F=FL;$("exB").onclick=function(){pane=pane==="ex"?"":"ex";render();if(pane)$("exC").focus()};$("imB").onclick=function(){pane=pane==="im"?"":"im";render();if(pane)$("imC").focus()};
+ if($("cpB"))$("cpB").onclick=function(){var ta=$("exC"),ok=function(){F.toast(F.t("copied"))};ta.select();try{navigator.clipboard.writeText(ta.value).then(ok,function(){try{document.execCommand("copy")}catch(e){}ok()})}catch(e){try{document.execCommand("copy")}catch(e2){}ok()}};
+ if($("dlB"))$("dlB").onclick=function(){F.download("finai-learn-progress.json",JSON.stringify(F.P(),null,1),"application/json")};
+ if($("imF"))$("imF").onchange=function(){var f=this.files&&this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){$("imC").value=String(rd.result||"")};rd.readAsText(f)};
+ if($("rsB"))$("rsB").onclick=function(){var o=F.parseBackup($("imC").value);if(!o){F.toast(F.t("badCode"));return}if(!window.confirm(F.t("confirmImp")))return;F.save(o);pane="";render();F.toast(F.t("restored"))}}
 render();window.addEventListener("langchange",render);
 </script></body></html>
